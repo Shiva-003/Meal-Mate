@@ -1,0 +1,43 @@
+<script lang="ts">
+	import { browser } from '$app/env';
+	import favicon from '$lib/assets/favicon.svg';
+	import "ui-packages";
+	import { defineCustomElements } from "ui-packages/loader";
+	import Navbar from '$lib/components/Navbar.svelte';
+
+	let { children } = $props();
+
+	if(browser){
+		defineCustomElements()
+	}
+
+</script>
+
+<svelte:head>
+	<link rel="icon" href={favicon} />
+</svelte:head>
+
+<div class="app">
+	<Navbar />
+
+	<main class="page-content">
+		{@render children()}
+	</main>
+</div>
+
+<style>
+	:global(:root) {
+		--page-padding: clamp(1rem, 4vw, 3rem);
+		--title-color: #201f1d;
+		--muted-color: #6f6f6c;
+		--accent: #2f7a5f;
+	}
+
+	:global(body){
+		margin: 0;
+	}
+
+	.page-content {
+		padding-inline: var(--page-padding);
+	}
+</style>

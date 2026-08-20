@@ -1,0 +1,24 @@
+:host {
+  --rc-accent: #2f7a5f;
+
+  display: inline-block;
+  font-family: inherit;
+}
+
+.chip{
+  display: inline-block;
+  padding: 6px 16px;
+  border: 1px solid rgba(20, 20, 18, 0.08);
+  border-radius: 18px;
+  cursor: pointer;
+}
+
+.chip:hover {
+  box-shadow: 0 8px 20px rgba(20, 20, 18, 0.10);
+  transform: translateY(-2px);
+}
+
+.chip:focus-visible {
+  outline: 2px solid var(--rc-accent);
+  outline-offset: 2px;
+}
