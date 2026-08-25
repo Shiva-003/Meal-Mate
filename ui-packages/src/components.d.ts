@@ -9,34 +9,13 @@ export namespace Components {
     interface FilterChip {
         "name": string;
     }
-    interface MyComponent {
-        /**
-          * The first name
-         */
-        "first"?: string;
-        /**
-          * The last name
-         */
-        "last"?: string;
-        /**
-          * The middle name
-         */
-        "middle"?: string;
-    }
     interface RecipeCard {
         "cardTitle": string;
-        "cookTime"?: number;
         "image": string;
         /**
           * @default false
          */
         "isFavorite": boolean;
-        /**
-          * @default []
-         */
-        "tags": string[];
-    }
-    interface SearchBar {
     }
 }
 export interface RecipeCardCustomEvent<T> extends CustomEvent<T> {
@@ -49,12 +28,6 @@ declare global {
     var HTMLFilterChipElement: {
         prototype: HTMLFilterChipElement;
         new (): HTMLFilterChipElement;
-    };
-    interface HTMLMyComponentElement extends Components.MyComponent, HTMLStencilElement {
-    }
-    var HTMLMyComponentElement: {
-        prototype: HTMLMyComponentElement;
-        new (): HTMLMyComponentElement;
     };
     interface HTMLRecipeCardElementEventMap {
         "favoriteToggle": boolean;
@@ -74,17 +47,9 @@ declare global {
         prototype: HTMLRecipeCardElement;
         new (): HTMLRecipeCardElement;
     };
-    interface HTMLSearchBarElement extends Components.SearchBar, HTMLStencilElement {
-    }
-    var HTMLSearchBarElement: {
-        prototype: HTMLSearchBarElement;
-        new (): HTMLSearchBarElement;
-    };
     interface HTMLElementTagNameMap {
         "filter-chip": HTMLFilterChipElement;
-        "my-component": HTMLMyComponentElement;
         "recipe-card": HTMLRecipeCardElement;
-        "search-bar": HTMLSearchBarElement;
     }
 }
 declare namespace LocalJSX {
@@ -93,23 +58,8 @@ declare namespace LocalJSX {
     interface FilterChip {
         "name": string;
     }
-    interface MyComponent {
-        /**
-          * The first name
-         */
-        "first"?: string;
-        /**
-          * The last name
-         */
-        "last"?: string;
-        /**
-          * The middle name
-         */
-        "middle"?: string;
-    }
     interface RecipeCard {
         "cardTitle": string;
-        "cookTime"?: number;
         "image": string;
         /**
           * @default false
@@ -117,34 +67,20 @@ declare namespace LocalJSX {
         "isFavorite"?: boolean;
         "onCardClick"?: (event: RecipeCardCustomEvent<void>) => void;
         "onFavoriteToggle"?: (event: RecipeCardCustomEvent<boolean>) => void;
-        /**
-          * @default []
-         */
-        "tags"?: string[];
-    }
-    interface SearchBar {
     }
 
     interface FilterChipAttributes {
         "name": string;
     }
-    interface MyComponentAttributes {
-        "first": string;
-        "middle": string;
-        "last": string;
-    }
     interface RecipeCardAttributes {
         "cardTitle": string;
         "image": string;
-        "cookTime": number;
         "isFavorite": boolean;
     }
 
     interface IntrinsicElements {
         "filter-chip": Omit<FilterChip, keyof FilterChipAttributes> & { [K in keyof FilterChip & keyof FilterChipAttributes]?: FilterChip[K] } & { [K in keyof FilterChip & keyof FilterChipAttributes as `attr:${K}`]?: FilterChipAttributes[K] } & { [K in keyof FilterChip & keyof FilterChipAttributes as `prop:${K}`]?: FilterChip[K] } & OneOf<"name", FilterChip["name"], FilterChipAttributes["name"]>;
-        "my-component": Omit<MyComponent, keyof MyComponentAttributes> & { [K in keyof MyComponent & keyof MyComponentAttributes]?: MyComponent[K] } & { [K in keyof MyComponent & keyof MyComponentAttributes as `attr:${K}`]?: MyComponentAttributes[K] } & { [K in keyof MyComponent & keyof MyComponentAttributes as `prop:${K}`]?: MyComponent[K] };
         "recipe-card": Omit<RecipeCard, keyof RecipeCardAttributes> & { [K in keyof RecipeCard & keyof RecipeCardAttributes]?: RecipeCard[K] } & { [K in keyof RecipeCard & keyof RecipeCardAttributes as `attr:${K}`]?: RecipeCardAttributes[K] } & { [K in keyof RecipeCard & keyof RecipeCardAttributes as `prop:${K}`]?: RecipeCard[K] } & OneOf<"cardTitle", RecipeCard["cardTitle"], RecipeCardAttributes["cardTitle"]> & OneOf<"image", RecipeCard["image"], RecipeCardAttributes["image"]>;
-        "search-bar": SearchBar;
     }
 }
 export { LocalJSX as JSX };
@@ -152,9 +88,7 @@ declare module "@stencil/core" {
     export namespace JSX {
         interface IntrinsicElements {
             "filter-chip": LocalJSX.IntrinsicElements["filter-chip"] & JSXBase.HTMLAttributes<HTMLFilterChipElement>;
-            "my-component": LocalJSX.IntrinsicElements["my-component"] & JSXBase.HTMLAttributes<HTMLMyComponentElement>;
             "recipe-card": LocalJSX.IntrinsicElements["recipe-card"] & JSXBase.HTMLAttributes<HTMLRecipeCardElement>;
-            "search-bar": LocalJSX.IntrinsicElements["search-bar"] & JSXBase.HTMLAttributes<HTMLSearchBarElement>;
         }
     }
 }

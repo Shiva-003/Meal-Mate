@@ -1,15 +1,21 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { browser } from '$app/env';
 	import favicon from '$lib/assets/favicon.svg';
 	import "ui-packages";
 	import { defineCustomElements } from "ui-packages/loader";
 	import Navbar from '$lib/components/Navbar.svelte';
+	import { favoriteStore } from '$lib/store/favorites.svelte';
 
 	let { children } = $props();
 
 	if(browser){
 		defineCustomElements()
 	}
+
+	onMount(() => {
+		favoriteStore.loadInitialData();
+	})
 
 </script>
 

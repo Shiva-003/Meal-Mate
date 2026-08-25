@@ -2,6 +2,8 @@
 	import { onMount } from 'svelte';
 	import { browseByCategory, listCategories } from '$lib/services/recipeService';
 	import type { RecipeSummary, Category } from '$lib/types/recipe';
+	import { favoriteStore } from '$lib/store/favorites.svelte';
+	import { goto } from '$app/navigation';
 
 	const PAGE_SIZE = 9;
 	const DEFAULT_CATEGORY = 'Dessert';
@@ -69,6 +71,10 @@
 			handleChipClicked(category);
 		}
 	}
+
+	function handleCardClicked(id: string){
+		goto(`recipe/${id}`)
+	}
 </script>
 
 <svelte:head>
@@ -120,7 +126,11 @@
 		</div>
 	{:else if allResults.length === 0}
 		<div class="state">
-			<div class="empty-icon" aria-hidden="true">🍽️</div>
+			<div class="empty-icon" aria-hidden="true">
+				<span class="material-symbols-outlined">
+					restaurant
+				</span>
+			</div>
 			<h2>No recipes found</h2>
 			<p>Try selecting another category.</p>
 		</div>
@@ -135,6 +145,9 @@
 				<recipe-card
 					cardTitle={recipe.title}
 					image={recipe.thumb}
+					isFavorite={favoriteStore.isFavorite(recipe.id)}
+					onfavoriteToggle={() => favoriteStore.toggle(recipe)}
+					oncardClick={() => handleCardClicked(recipe.id)}
 				></recipe-card>
 			{/each}
 		</div>
@@ -152,6 +165,8 @@
 <style>
 	.discover {
 		width: 100%;
+		max-width: 1040px;
+		margin-inline: auto;
 		padding-block: clamp(1.5rem, 4vw, 3rem);
 	}
 

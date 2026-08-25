@@ -7,13 +7,11 @@
 
 ## Properties
 
-| Property                 | Attribute     | Description | Type       | Default     |
-| ------------------------ | ------------- | ----------- | ---------- | ----------- |
-| `cardTitle` _(required)_ | `card-title`  |             | `string`   | `undefined` |
-| `cookTime`               | `cook-time`   |             | `number`   | `undefined` |
-| `image` _(required)_     | `image`       |             | `string`   | `undefined` |
-| `isFavorite`             | `is-favorite` |             | `boolean`  | `false`     |
-| `tags`                   | --            |             | `string[]` | `[]`        |
+| Property                 | Attribute     | Description | Type      | Default     |
+| ------------------------ | ------------- | ----------- | --------- | ----------- |
+| `cardTitle` _(required)_ | `card-title`  |             | `string`  | `undefined` |
+| `image` _(required)_     | `image`       |             | `string`  | `undefined` |
+| `isFavorite`             | `is-favorite` |             | `boolean` | `false`     |
 
 
 ## Events
@@ -42,9 +40,6 @@
 | `"image"`             |             |
 | `"image-placeholder"` |             |
 | `"image-wrap"`        |             |
-| `"meta"`              |             |
-| `"tag"`               |             |
-| `"time"`              |             |
 | `"title"`             |             |
 
 

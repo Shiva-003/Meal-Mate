@@ -6,12 +6,25 @@ export interface RecipeSummary {
     isCustom: boolean;
 }
 
-export interface Reciepe extends RecipeSummary{
+export interface Recipe extends RecipeSummary {
+    alternateTitle: string | null;
     area: string | null;
-    tags?: string[];
-    cookTime?: number| null;
-    ingredients: {name: string; measure: string}[];
+    country: string | null;
+    tags: string[];
+    cookTime: number | null;
+
+    ingredients: {
+        name: string;
+        measure: string;
+    }[];
+
     instructions: string;
+
+    youtubeUrl: string | null;
+    sourceUrl: string | null;
+    imageSourceUrl: string | null;
+    creativeCommonsConfirmed: string | null;
+    dateModified: string | null;
 }
 
 export interface Category{
