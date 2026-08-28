@@ -9,6 +9,13 @@ export namespace Components {
     interface FilterChip {
         "name": string;
     }
+    interface RcModal {
+        "modalTitle"?: string;
+        /**
+          * @default false
+         */
+        "open": boolean;
+    }
     interface RecipeCard {
         "cardTitle": string;
         "image": string;
@@ -17,6 +24,10 @@ export namespace Components {
          */
         "isFavorite": boolean;
     }
+}
+export interface RcModalCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLRcModalElement;
 }
 export interface RecipeCardCustomEvent<T> extends CustomEvent<T> {
     detail: T;
@@ -28,6 +39,23 @@ declare global {
     var HTMLFilterChipElement: {
         prototype: HTMLFilterChipElement;
         new (): HTMLFilterChipElement;
+    };
+    interface HTMLRcModalElementEventMap {
+        "close": void;
+    }
+    interface HTMLRcModalElement extends Components.RcModal, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLRcModalElementEventMap>(type: K, listener: (this: HTMLRcModalElement, ev: RcModalCustomEvent<HTMLRcModalElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLRcModalElementEventMap>(type: K, listener: (this: HTMLRcModalElement, ev: RcModalCustomEvent<HTMLRcModalElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLRcModalElement: {
+        prototype: HTMLRcModalElement;
+        new (): HTMLRcModalElement;
     };
     interface HTMLRecipeCardElementEventMap {
         "favoriteToggle": boolean;
@@ -49,6 +77,7 @@ declare global {
     };
     interface HTMLElementTagNameMap {
         "filter-chip": HTMLFilterChipElement;
+        "rc-modal": HTMLRcModalElement;
         "recipe-card": HTMLRecipeCardElement;
     }
 }
@@ -57,6 +86,14 @@ declare namespace LocalJSX {
 
     interface FilterChip {
         "name": string;
+    }
+    interface RcModal {
+        "modalTitle"?: string;
+        "onClose"?: (event: RcModalCustomEvent<void>) => void;
+        /**
+          * @default false
+         */
+        "open"?: boolean;
     }
     interface RecipeCard {
         "cardTitle": string;
@@ -72,6 +109,10 @@ declare namespace LocalJSX {
     interface FilterChipAttributes {
         "name": string;
     }
+    interface RcModalAttributes {
+        "open": boolean;
+        "modalTitle": string;
+    }
     interface RecipeCardAttributes {
         "cardTitle": string;
         "image": string;
@@ -80,6 +121,7 @@ declare namespace LocalJSX {
 
     interface IntrinsicElements {
         "filter-chip": Omit<FilterChip, keyof FilterChipAttributes> & { [K in keyof FilterChip & keyof FilterChipAttributes]?: FilterChip[K] } & { [K in keyof FilterChip & keyof FilterChipAttributes as `attr:${K}`]?: FilterChipAttributes[K] } & { [K in keyof FilterChip & keyof FilterChipAttributes as `prop:${K}`]?: FilterChip[K] } & OneOf<"name", FilterChip["name"], FilterChipAttributes["name"]>;
+        "rc-modal": Omit<RcModal, keyof RcModalAttributes> & { [K in keyof RcModal & keyof RcModalAttributes]?: RcModal[K] } & { [K in keyof RcModal & keyof RcModalAttributes as `attr:${K}`]?: RcModalAttributes[K] } & { [K in keyof RcModal & keyof RcModalAttributes as `prop:${K}`]?: RcModal[K] };
         "recipe-card": Omit<RecipeCard, keyof RecipeCardAttributes> & { [K in keyof RecipeCard & keyof RecipeCardAttributes]?: RecipeCard[K] } & { [K in keyof RecipeCard & keyof RecipeCardAttributes as `attr:${K}`]?: RecipeCardAttributes[K] } & { [K in keyof RecipeCard & keyof RecipeCardAttributes as `prop:${K}`]?: RecipeCard[K] } & OneOf<"cardTitle", RecipeCard["cardTitle"], RecipeCardAttributes["cardTitle"]> & OneOf<"image", RecipeCard["image"], RecipeCardAttributes["image"]>;
     }
 }
@@ -88,6 +130,7 @@ declare module "@stencil/core" {
     export namespace JSX {
         interface IntrinsicElements {
             "filter-chip": LocalJSX.IntrinsicElements["filter-chip"] & JSXBase.HTMLAttributes<HTMLFilterChipElement>;
+            "rc-modal": LocalJSX.IntrinsicElements["rc-modal"] & JSXBase.HTMLAttributes<HTMLRcModalElement>;
             "recipe-card": LocalJSX.IntrinsicElements["recipe-card"] & JSXBase.HTMLAttributes<HTMLRecipeCardElement>;
         }
     }

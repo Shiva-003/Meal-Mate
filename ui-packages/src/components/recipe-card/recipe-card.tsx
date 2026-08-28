@@ -18,7 +18,19 @@ export class RecipeCard {
     this.favoriteToggle.emit(!this.isFavorite);
   };
 
-  private handleCardClick = () => {
+  private handleCardClick = (e: MouseEvent) => {
+    const path = e.composedPath();
+
+    const clickedFooter = path.some(
+      (element) =>
+        element instanceof HTMLElement &&
+        element.classList.contains('footer')
+    );
+
+    if (clickedFooter) {
+      return;
+    }
+
     this.cardClick.emit();
   };
 

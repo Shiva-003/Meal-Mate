@@ -6,6 +6,7 @@
 	import { defineCustomElements } from "ui-packages/loader";
 	import Navbar from '$lib/components/Navbar.svelte';
 	import { favoriteStore } from '$lib/store/favorites.svelte';
+	import { customRecipes } from '$lib/store/recipes.svelte';
 
 	let { children } = $props();
 
@@ -15,6 +16,7 @@
 
 	onMount(() => {
 		favoriteStore.loadInitialData();
+		customRecipes.loadInitialData();
 	})
 
 </script>

@@ -41,6 +41,11 @@ function isFavorite(id: string){
     return favorites.some(recipe => recipe.id === id)
 }
 
+function remove(id: string) { 
+    favorites = favorites.filter( (recipe) => recipe.id !== id );
+    persist(); 
+}
+
 function toggle(recipe: RecipeSummary){
     if(isFavorite(recipe.id)){
         favorites = favorites.filter(
@@ -62,5 +67,6 @@ export const favoriteStore = {
     },
     loadInitialData,
     isFavorite,
-    toggle
+    toggle,
+    remove
 }

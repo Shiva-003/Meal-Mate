@@ -4,57 +4,64 @@
     const navLinks = [
         { href: '/', label: 'Discover' },
         { href: '/favorites', label: 'Favorites' },
-        { href: '/planner', label: 'Planner' }
+        { href: '/planner', label: 'Planner' },
+        { href: '/my-recipes', label: 'My Recipes'}
     ];
 
     let currentPath = $derived(page.url.pathname);
 </script>
 
 <nav class="menu" aria-label="Main navigation">
-    <div class="logo">
-        <span class="material-symbols-outlined">
-            restaurant
-        </span>
-        <a href="/" aria-label="Meal Mate home">
-            Meal Mate
-        </a>
-    </div>
-
-    <div class="options-container">
-        <div class="links">
-            {#each navLinks as link (link.href)}
-                <a
-                    href={link.href}
-                    class="nav-link"
-                    class:active={currentPath === link.href}
-                    aria-current={currentPath === link.href ? 'page' : undefined}
-                >
-                    {link.label}
-                </a>
-            {/each}
+    <div class="container">
+        <div class="logo">
+            <span class="material-symbols-outlined">
+                restaurant
+            </span>
+            <a href="/" aria-label="Meal Mate home">
+                Meal Mate
+            </a>
         </div>
-
-        <button class="add-recipe-btn" type="button">
-            <span class="plus" aria-hidden="true">+</span>
-            <span>Add recipe</span>
-        </button>
+    
+        <div class="options-container">
+            <div class="links">
+                {#each navLinks as link (link.href)}
+                    <a
+                        href={link.href}
+                        class="nav-link"
+                        class:active={currentPath === link.href}
+                        aria-current={currentPath === link.href ? 'page' : undefined}
+                    >
+                        {link.label}
+                    </a>
+                {/each}
+            </div>
+    
+            <!-- <button class="add-recipe-btn" type="button">
+                <span class="plus" aria-hidden="true">+</span>
+                <span>Add recipe</span>
+            </button> -->
+        </div>
     </div>
 </nav>
 
 <style>
     .menu {
         --nav-gap: clamp(1rem, 3vw, 2.5rem);
-        --horizontal-padding: clamp(1rem, 4vw, 3rem);
+        --horizontal-padding: clamp(1.5rem, 4vw, 3rem);
+        border-bottom: 1px solid var(--accent);
+    }
 
+    .container{
         min-height: 72px;
+        width: 100%;
+		max-width: 1040px;
+		margin-inline: auto;
         padding: 0 var(--horizontal-padding);
 
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: var(--nav-gap);
-
-        border-bottom: 1px solid var(--accent);
     }
 
     .logo {

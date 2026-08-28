@@ -1,31 +1,88 @@
 <script lang="ts">
+    import { goto } from '$app/navigation';
     import type { PageData } from './$types';
     import { favoriteStore } from '$lib/store/favorites.svelte';
 	import { onMount } from 'svelte';
+    import { customRecipes } from '$lib/store/recipes.svelte';
+
+    import RecipeForm from '$lib/components/RecipeForm.svelte';
+    import { recipeModal } from '$lib/store/recipeModal.svelte';
+
+    import type { Recipe } from '$lib/types/recipe';
+    import type { RecipeFormValues } from '$lib/validation/recipeSchema';
+
+    import { saveCustomRecipe, deleteCustomRecipe } from '$lib/utils/customRecipeActions';
 
     let { data }: { data: PageData } = $props();
+    
+    let customRecipesReady = $state(false);
+    let recipeToDelete = $state<Recipe | null>(null);
 
-    const recipe = $derived(data.recipe);
-
-    const isFavorite = $derived(
-        favoriteStore.isFavorite(recipe.id)
+    const recipe = $derived(
+        data.recipe ?? (
+            customRecipesReady
+                ? customRecipes.getById(data.recipeId)
+                : null
+        )
     );
+  
+    const isFavorite = $derived( 
+                            recipe 
+                            ? favoriteStore.isFavorite(recipe.id) 
+                            : false 
+                        ); 
+    
+    const instructionParagraphs = $derived( 
+                        recipe 
+                        ? recipe.instructions
+                            .split(/\r?\n/)
+                            .map((line) => line.trim())
+                            .filter( (line) => line && !/^[▢□☐]$/.test(line) ) 
+                        : [] );
+                                    
+    function toggleFavorite() { 
+        if (!recipe) 
+            return; 
+        
+        favoriteStore.toggle({ 
+            id: recipe.id, 
+            title: recipe.title, 
+            thumb: recipe.thumb, 
+            category: recipe.category, 
+            isCustom: recipe.isCustom }); 
+        } 
+        
+    function openEditModal() { 
+        if (!recipe?.isCustom) 
+            return; 
+        recipeModal.openForEdit(recipe); 
+    } 
+    
+    function openDeleteModal() { 
+        if (!recipe?.isCustom) 
+            return; 
+        
+        recipeToDelete = recipe; 
+    } 
+    
+    function closeDeleteModal() { 
+        recipeToDelete = null; 
+    } 
+    
+    function confirmDelete() { 
+        if (!recipeToDelete) 
+            return; 
+        const id = recipeToDelete.id; 
+        deleteCustomRecipe(id);
+        recipeToDelete = null; 
+        goto('/my-recipes'); 
+    } 
+    
+    function handleRecipeSubmit(values: RecipeFormValues) {
+        if (!recipe?.isCustom) return;
 
-    const instructionParagraphs = $derived(
-        recipe.instructions
-            .split(/\r?\n/)
-            .map((line) => line.trim())
-            .filter((line) => line && !/^[▢□☐]$/.test(line))
-    );
-
-    function toggleFavorite() {
-        favoriteStore.toggle({
-            id: recipe.id,
-            title: recipe.title,
-            thumb: recipe.thumb,
-            category: recipe.category,
-            isCustom: recipe.isCustom
-        });
+        saveCustomRecipe(values, recipe);
+        recipeModal.close();
     }
 
     function goBack() {
@@ -36,261 +93,345 @@
         }
     }
 
-    onMount(()=>{
-        console.log("yoo recipe", recipe);
-    })
+     onMount(() => {
+        customRecipesReady = true;
+    });
 </script>
 
 <svelte:head>
-    <title>{recipe.title} | Meal Mate</title>
+    <title>
+        {recipe ? `${recipe.title} | Meal Mate` : 'Recipe | Meal Mate'}
+    </title>
 
     <meta
         name="description"
-        content={`View the ingredients and instructions for ${recipe.title}.`}
+        content={
+            recipe
+                ? `View the ingredients and instructions for ${recipe.title}.`
+                : 'View recipe details.'
+        }
     />
 </svelte:head>
 
-<section class="detail">
-    <button class="back-link" onclick={goBack}>
-        ← Back
-    </button>
-
-    {#if recipe.thumb}
-        <div class="hero">
-            <img
-                src={recipe.thumb}
-                alt={recipe.title}
-            />
-        </div>
+<rc-modal
+    class="recipe-modal"
+    open={recipeModal.isOpen}
+    modalTitle="Edit recipe"
+    onclose={() => recipeModal.close()}
+>
+    {#if recipeModal.isOpen && recipeModal.editingRecipe}
+        <RecipeForm
+            initial={recipeModal.editingRecipe}
+            submitLabel="Save changes"
+            onSubmit={handleRecipeSubmit}
+        />
     {/if}
+</rc-modal>
 
-    <header class="recipe-header">
-        <div>
-            <p class="eyebrow">
-                {recipe.isCustom ? 'Your recipe' : 'Recipe'}
+{#if recipeToDelete}
+    <rc-modal
+        open={true}
+        modalTitle="Delete recipe?"
+        onclose={closeDeleteModal}
+    >
+        <div class="delete-confirmation">
+            <p>
+                Are you sure you want to delete
+                <strong>"{recipeToDelete.title}"</strong>?
             </p>
 
-            <h1>{recipe.title}</h1>
+            <p class="warning">This action cannot be undone.</p>
 
-            {#if recipe.alternateTitle}
-                <p class="alternate-title">
-                    {recipe.alternateTitle}
-                </p>
-            {/if}
+            <div class="delete-actions">
+                <button
+                    type="button"
+                    class="cancel-button"
+                    onclick={closeDeleteModal}
+                >
+                    Cancel
+                </button>
 
-            <div class="badges">
-                {#if recipe.category}
-                    <span class="badge">{recipe.category}</span>
-                {/if}
-
-                {#if recipe.area}
-                    <span class="badge">{recipe.area}</span>
-                {/if}
-
-                {#if recipe.country}
-                    <span class="badge">{recipe.country}</span>
-                {/if}
-
-                {#each recipe.tags as tag (tag)}
-                    <span class="badge">{tag}</span>
-                {/each}
+                <button
+                    type="button"
+                    class="confirm-delete-button"
+                    onclick={confirmDelete}
+                >
+                    Delete
+                </button>
             </div>
         </div>
+    </rc-modal>
+{/if}
 
-        <button
-            class="favorite-button"
-            class:active={isFavorite}
-            type="button"
-            onclick={toggleFavorite}
-            aria-pressed={isFavorite}
-            aria-label={
-                isFavorite
-                    ? `Remove ${recipe.title} from favorites`
-                    : `Add ${recipe.title} to favorites`
-            }
-        >
-            <span
-                class="material-symbols-outlined"
-                aria-hidden="true"
-            >
-                {isFavorite ? 'favorite' : 'favorite_border'}
-            </span>
+
+{#if recipe}
+    <section class="detail">
+        <button class="back-link" onclick={goBack}>
+            ← Back
         </button>
-    </header>
 
-    {#if recipe.isCustom}
-        <div class="owner-actions">
-            <a href={`/recipes/${recipe.id}/edit`}>
-                Edit recipe
-            </a>
-
-            <button type="button">
-                Delete recipe
-            </button>
-        </div>
-    {/if}
-
-    <div class="recipe-meta">
-        {#if recipe.category}
-            <div>
-                <span>Category</span>
-                <strong>{recipe.category}</strong>
+        {#if recipe.thumb}
+            <div class="hero">
+                <img
+                    src={recipe.thumb}
+                    alt={recipe.title}
+                />
             </div>
         {/if}
 
-        {#if recipe.area}
+        <header class="recipe-header">
             <div>
-                <span>Area</span>
-                <strong>{recipe.area}</strong>
-            </div>
-        {/if}
-
-        {#if recipe.country}
-            <div>
-                <span>Country</span>
-                <strong>{recipe.country}</strong>
-            </div>
-        {/if}
-    </div>
-
-    <div class="content">
-        <section aria-labelledby="ingredients-title">
-            <p class="eyebrow">What you'll need</p>
-
-            <h2 id="ingredients-title">
-                Ingredients
-            </h2>
-
-            {#if recipe.ingredients.length}
-                <ul class="ingredients">
-                    {#each recipe.ingredients as ingredient (
-                        `${ingredient.name}-${ingredient.measure}`
-                    )}
-                        <li>
-                            <span>
-                                {ingredient.measure}
-                            </span>
-
-                            <strong>
-                                {ingredient.name}
-                            </strong>
-                        </li>
-                    {/each}
-                </ul>
-            {:else}
-                <p class="empty">
-                    No ingredients listed.
+                <p class="eyebrow">
+                    {recipe.isCustom ? 'Your recipe' : 'Recipe'}
                 </p>
-            {/if}
-        </section>
 
-        <section aria-labelledby="instructions-title">
-            <p class="eyebrow">How to make it</p>
+                <h1>{recipe.title}</h1>
 
-            <h2 id="instructions-title">
-                Instructions
-            </h2>
+                {#if recipe.alternateTitle}
+                    <p class="alternate-title">
+                        {recipe.alternateTitle}
+                    </p>
+                {/if}
 
-            {#if instructionParagraphs.length}
-                <div class="instructions">
-                    {#each instructionParagraphs as paragraph, index (index)}
-                        <div class="instruction-step">
-                            <span class="step-number">
-                                Step {index + 1}
-                            </span>
+                <div class="badges">
+                    {#if recipe.category}
+                        <span class="badge">{recipe.category}</span>
+                    {/if}
 
-                            <p>{paragraph}</p>
-                        </div>
+                    {#if recipe.area}
+                        <span class="badge">{recipe.area}</span>
+                    {/if}
+
+                    {#if recipe.country}
+                        <span class="badge">{recipe.country}</span>
+                    {/if}
+
+                    {#each recipe.tags as tag (tag)}
+                        <span class="badge">{tag}</span>
                     {/each}
                 </div>
-            {:else}
-                <p class="empty">
-                    No instructions listed.
-                </p>
-            {/if}
-        </section>
-    </div>
-
-    {#if recipe.youtubeUrl || recipe.sourceUrl}
-        <section class="links-section">
-            <p class="eyebrow">More from this recipe</p>
-
-            <h2>Watch & explore</h2>
-
-            <div class="resource-links">
-                {#if recipe.youtubeUrl}
-                    <a
-                        href={recipe.youtubeUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="resource-link"
-                    >
-                        <span class="material-symbols-outlined">
-                            play_circle
-                        </span>
-
-                        <span>
-                            <strong>Watch on YouTube</strong>
-                            <small>View the recipe video</small>
-                        </span>
-                    </a>
-                {/if}
-
-                {#if recipe.sourceUrl}
-                    <a
-                        href={recipe.sourceUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="resource-link"
-                    >
-                        <span class="material-symbols-outlined">
-                            open_in_new
-                        </span>
-
-                        <span>
-                            <strong>Original recipe</strong>
-                            <small>Visit the source website</small>
-                        </span>
-                    </a>
-                {/if}
             </div>
-        </section>
-    {/if}
 
-    {#if recipe.imageSourceUrl || recipe.dateModified}
-        <section class="additional-info">
-            <p class="eyebrow">Recipe details</p>
+            <button
+                class="favorite-button"
+                class:active={isFavorite}
+                type="button"
+                onclick={toggleFavorite}
+                aria-pressed={isFavorite}
+                aria-label={
+                    isFavorite
+                        ? `Remove ${recipe.title} from favorites`
+                        : `Add ${recipe.title} to favorites`
+                }
+            >
+                <span
+                    class="material-symbols-outlined"
+                    aria-hidden="true"
+                >
+                    {isFavorite ? 'favorite' : 'favorite_border'}
+                </span>
+            </button>
+        </header>
 
-            <h2>Additional information</h2>
+        {#if recipe.isCustom}
+            <div class="owner-actions">
+                <button
+                    type="button"
+                    onclick={openEditModal}
+                >
+                    <span
+                        class="material-symbols-outlined"
+                        aria-hidden="true"
+                    >
+                        edit
+                    </span>
+                </button>
 
-            <dl>
-                {#if recipe.imageSourceUrl}
-                    <div>
-                        <dt>Image source</dt>
-                        <dd>
-                            <a
-                                href={recipe.imageSourceUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                            >
-                                View source
-                            </a>
-                        </dd>
-                    </div>
+                <button
+                    type="button"
+                    class="delete-button"
+                    onclick={openDeleteModal}
+                >
+                    <span
+                        class="material-symbols-outlined"
+                        aria-hidden="true"
+                    >
+                        delete
+                    </span>
+                </button>
+            </div>
+        {/if}
+
+        <div class="recipe-meta">
+            {#if recipe.category}
+                <div>
+                    <span>Category</span>
+                    <strong>{recipe.category}</strong>
+                </div>
+            {/if}
+
+            {#if recipe.area}
+                <div>
+                    <span>Area</span>
+                    <strong>{recipe.area}</strong>
+                </div>
+            {/if}
+
+            {#if recipe.country}
+                <div>
+                    <span>Country</span>
+                    <strong>{recipe.country}</strong>
+                </div>
+            {/if}
+        </div>
+
+        <div class="content">
+            <section aria-labelledby="ingredients-title">
+                <p class="eyebrow">What you'll need</p>
+
+                <h2 id="ingredients-title">
+                    Ingredients
+                </h2>
+
+                {#if recipe.ingredients.length}
+                    <ul class="ingredients">
+                        {#each recipe.ingredients as ingredient (
+                            `${ingredient.name}-${ingredient.measure}`
+                        )}
+                            <li>
+                                <span>
+                                    {ingredient.measure}
+                                </span>
+
+                                <strong>
+                                    {ingredient.name}
+                                </strong>
+                            </li>
+                        {/each}
+                    </ul>
+                {:else}
+                    <p class="empty">
+                        No ingredients listed.
+                    </p>
                 {/if}
+            </section>
 
-                {#if recipe.dateModified}
-                    <div>
-                        <dt>Last updated</dt>
-                        <dd>{recipe.dateModified}</dd>
+            <section aria-labelledby="instructions-title">
+                <p class="eyebrow">How to make it</p>
+
+                <h2 id="instructions-title">
+                    Instructions
+                </h2>
+
+                {#if instructionParagraphs.length}
+                    <div class="instructions">
+                        {#each instructionParagraphs as paragraph, index (index)}
+                            <div class="instruction-step">
+                                <span class="step-number">
+                                    Step {index + 1}
+                                </span>
+
+                                <p>{paragraph}</p>
+                            </div>
+                        {/each}
                     </div>
+                {:else}
+                    <p class="empty">
+                        No instructions listed.
+                    </p>
                 {/if}
-            </dl>
-        </section>
-    {/if}
-</section>
+            </section>
+        </div>
+
+        {#if recipe.youtubeUrl || recipe.sourceUrl}
+            <section class="links-section">
+                <p class="eyebrow">More from this recipe</p>
+
+                <h2>Watch & explore</h2>
+
+                <div class="resource-links">
+                    {#if recipe.youtubeUrl}
+                        <a
+                            href={recipe.youtubeUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="resource-link"
+                        >
+                            <span class="material-symbols-outlined">
+                                play_circle
+                            </span>
+
+                            <span>
+                                <strong>Watch on YouTube</strong>
+                                <small>View the recipe video</small>
+                            </span>
+                        </a>
+                    {/if}
+
+                    {#if recipe.sourceUrl}
+                        <a
+                            href={recipe.sourceUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="resource-link"
+                        >
+                            <span class="material-symbols-outlined">
+                                open_in_new
+                            </span>
+
+                            <span>
+                                <strong>Original recipe</strong>
+                                <small>Visit the source website</small>
+                            </span>
+                        </a>
+                    {/if}
+                </div>
+            </section>
+        {/if}
+
+        {#if recipe.imageSourceUrl || recipe.dateModified}
+            <section class="additional-info">
+                <p class="eyebrow">Recipe details</p>
+
+                <h2>Additional information</h2>
+
+                <dl>
+                    {#if recipe.imageSourceUrl}
+                        <div>
+                            <dt>Image source</dt>
+                            <dd>
+                                <a
+                                    href={recipe.imageSourceUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    View source
+                                </a>
+                            </dd>
+                        </div>
+                    {/if}
+
+                    {#if recipe.dateModified}
+                        <div>
+                            <dt>Last updated</dt>
+                            <dd>{recipe.dateModified}</dd>
+                        </div>
+                    {/if}
+                </dl>
+            </section>
+        {/if}
+    </section>
+{:else}
+    <section class="detail">
+        <p>Loading recipe...</p>
+    </section>
+{/if}
 
 <style>
+    .recipe-modal::part(dialog){
+        max-width: 750px;
+    }
+
     .detail {
         width: 100%;
         max-width: 1040px;
@@ -430,7 +571,7 @@
 
     .owner-actions a,
     .owner-actions button {
-        padding: 0.6rem 1rem;
+        padding: 0.4rem 0.8rem;
         border: 1px solid #d7d7d3;
         border-radius: 8px;
         background: transparent;
@@ -439,6 +580,7 @@
         font-size: 0.875rem;
         text-decoration: none;
         cursor: pointer;
+        min-width: 100px;
     }
 
     .owner-actions a:hover,
@@ -631,6 +773,54 @@
 
     .additional-info a:hover {
         text-decoration: underline;
+    }
+
+    .delete-confirmation {
+        padding: 0.5rem 0;
+    }
+
+    .delete-confirmation p {
+        margin: 0;
+        color: var(--title-color);
+        line-height: 1.5;
+    }
+
+    .delete-confirmation strong {
+        font-weight: 600;
+    }
+
+    .delete-confirmation .warning {
+        margin-top: 0.5rem;
+        color: var(--muted-color);
+        font-size: 0.875rem;
+    }
+
+    .delete-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.75rem;
+        margin-top: 1.5rem;
+    }
+
+    .delete-actions button {
+        padding: 0.65rem 1rem;
+        border-radius: 8px;
+        font: inherit;
+        font-size: 0.875rem;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .cancel-button {
+        border: 1px solid #d7d7d3;
+        background: transparent;
+        color: var(--title-color);
+    }
+
+    .confirm-delete-button {
+        border: 1px solid #a33;
+        background: #a33;
+        color: white;
     }
 
     @media (max-width: 700px) {

@@ -1,0 +1,94 @@
+:host {
+  --rc-modal-radius: 14px;
+  --rc-modal-bg: #ffffff;
+  --rc-modal-backdrop: rgba(20, 20, 18, 0.5);
+  --rc-modal-max-width: 560px;
+  --rc-modal-title-color: #201f1d;
+  --rc-modal-muted-color: #6f6f6c;
+  --rc-modal-border: 1px solid rgba(20, 20, 18, 0.08);
+  --rc-font: system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  display: block;
+  font-family: var(--rc-font);
+}
+
+.material-symbols-outlined {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 18px;
+  line-height: 1;
+  letter-spacing: normal;
+
+  font-variation-settings:
+    'FILL' 0,
+    'wght' 400,
+    'GRAD' 0,
+    'opsz' 24;
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--rc-modal-backdrop);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 1000;
+}
+
+.dialog {
+  background: var(--rc-modal-bg);
+  border-radius: var(--rc-modal-radius);
+  max-width: var(--rc-modal-max-width);
+  width: 100%;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 20px 50px rgba(20, 20, 18, 0.2);
+}
+
+.dialog:focus {
+  outline: none;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: var(--rc-modal-border);
+  flex-shrink: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--rc-modal-title-color);
+}
+
+.close-button {
+  border: none;
+  background: none;
+  color: var(--rc-modal-muted-color);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.close-button:hover {
+  background: rgba(20, 20, 18, 0.06);
+}
+
+.content {
+  padding: 20px;
+  overflow-y: auto;
+}

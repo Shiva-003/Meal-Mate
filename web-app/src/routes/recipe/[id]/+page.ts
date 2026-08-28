@@ -5,9 +5,15 @@ import { getRecipeById } from '$lib/services/recipeService';
 export const load: PageLoad = async ({ params }) => {
   const recipe = await getRecipeById(params.id);
 
-  if (!recipe) {
-    throw error(404, 'Recipe not found');
-  }
+  console.log("yoo recipe", recipe)
 
-  return { recipe };
+  // if (!recipe) {
+  //   throw error(404, 'Recipe not found');
+  // }
+
+  return { 
+    recipe: recipe.id ? recipe : null,
+    recipeId: params.id 
+  };
+  
 };
