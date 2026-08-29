@@ -20,15 +20,6 @@ export class RcModal {
     }
   }
 
-  // private handleBackdropClick = () => {
-  //   this.close.emit();
-  // }
-
-  // private handleDialogClick = (e: MouseEvent) => {
-  //   e.stopPropagation();
-  // }
-
-
    private handleBackdropClick = (e: MouseEvent) => {
     // Only close when the actual backdrop is clicked.
     if (e.target === e.currentTarget) {
