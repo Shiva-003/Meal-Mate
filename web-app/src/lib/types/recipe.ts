@@ -3,13 +3,13 @@ export interface RecipeSummary {
     title: string;
     thumb: string;
     category: string | null;
+    country: string | null;
+    area: string | null;
     isCustom: boolean;
 }
 
 export interface Recipe extends RecipeSummary {
     alternateTitle: string | null;
-    area: string | null;
-    country: string | null;
     tags: string[];
     cookTime: number | null;
 

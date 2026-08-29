@@ -1,7 +1,7 @@
 <script lang="ts">
     import { goto } from '$app/navigation';
     import type { PageData } from './$types';
-    import { favoriteStore } from '$lib/store/favorites.svelte';
+    import { favoriteActions } from '$lib/utils/favoriteActions';
 	import { onMount } from 'svelte';
     import { customRecipes } from '$lib/store/recipes.svelte';
 
@@ -28,7 +28,7 @@
   
     const isFavorite = $derived( 
                             recipe 
-                            ? favoriteStore.isFavorite(recipe.id) 
+                            ? favoriteActions.isFavorite(recipe.id) 
                             : false 
                         ); 
     
@@ -44,7 +44,7 @@
         if (!recipe) 
             return; 
         
-        favoriteStore.toggle({ 
+        favoriteActions.toggleFavorite({ 
             id: recipe.id, 
             title: recipe.title, 
             thumb: recipe.thumb, 
@@ -72,8 +72,9 @@
     function confirmDelete() { 
         if (!recipeToDelete) 
             return; 
-        const id = recipeToDelete.id; 
-        deleteCustomRecipe(id);
+        const id = recipeToDelete.id;
+        const title = recipeToDelete.title;
+        deleteCustomRecipe(id, title);
         recipeToDelete = null; 
         goto('/my-recipes'); 
     } 
@@ -113,20 +114,20 @@
     />
 </svelte:head>
 
-<rc-modal
-    class="recipe-modal"
-    open={recipeModal.isOpen}
-    modalTitle="Edit recipe"
-    onclose={() => recipeModal.close()}
->
-    {#if recipeModal.isOpen && recipeModal.editingRecipe}
-        <RecipeForm
-            initial={recipeModal.editingRecipe}
-            submitLabel="Save changes"
-            onSubmit={handleRecipeSubmit}
-        />
-    {/if}
-</rc-modal>
+{#if recipeModal.isOpen && recipeModal.editingRecipe}
+    <rc-modal
+        class="recipe-modal"
+        open={recipeModal.isOpen}
+        modalTitle="Edit recipe"
+        onclose={() => recipeModal.close()}
+    >
+            <RecipeForm
+                initial={recipeModal.editingRecipe}
+                submitLabel="Save changes"
+                onSubmit={handleRecipeSubmit}
+            />
+    </rc-modal>
+{/if}
 
 {#if recipeToDelete}
     <rc-modal
@@ -295,9 +296,7 @@
 
                 {#if recipe.ingredients.length}
                     <ul class="ingredients">
-                        {#each recipe.ingredients as ingredient (
-                            `${ingredient.name}-${ingredient.measure}`
-                        )}
+                        {#each recipe.ingredients as ingredient, index (index)}
                             <li>
                                 <span>
                                     {ingredient.measure}

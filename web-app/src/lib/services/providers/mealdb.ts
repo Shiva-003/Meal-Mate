@@ -117,6 +117,8 @@ export async function browseByCategory(category: string): Promise<RecipeSummary[
                 id: meal.idMeal,
                 title: meal.strMeal,
                 thumb: meal.strMealThumb,
+                country: meal.strCountry,
+                area: meal.strArea,
                 isCustom: false
             }))
         }
@@ -224,4 +226,27 @@ function extractIngredients(
     }
 
     return ingredients;
+}
+
+export async function searchByName(term: string){
+    try{
+        const response = await axios.get(`${BASE_URL}/search.php?s=${encodeURIComponent(term)}`)
+
+        const meals = response.data.meals
+        
+        if(meals){
+            return meals.map((meal: RawMeal) => ({
+                id: meal.idMeal,
+                title: meal.strMeal,
+                thumb: meal.strMealThumb,
+                isCustom: false
+            }))
+        }
+
+        return []
+    }
+    catch(error){
+        console.error("Failed to search meals: ", error)
+        return [];
+    }
 }

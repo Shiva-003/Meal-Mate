@@ -1,10 +1,28 @@
 <script lang="ts">
 	import { goto } from "$app/navigation";
-    import { favoriteStore } from "$lib/store/favorites.svelte";
+    import { favoriteActions } from "$lib/utils/favoriteActions";
 
-    function handleCardClicked(id: string){
-		goto(`recipe/${id}`)
-	}
+    let searchQuery = $state('');
+    const filteredFavorites = $derived( 
+        favoriteActions.items.filter((recipe) => 
+            recipe.title .toLowerCase() 
+            .includes(searchQuery.trim().toLowerCase()) 
+        ) 
+    ); 
+    const favoriteCount = $derived(favoriteActions.count); 
+    const filteredFavoriteCount = $derived(filteredFavorites.length); 
+    
+    function handleCardClicked(id: string) { 
+        goto(`/recipe/${id}`); 
+    } 
+    
+    function handleSearchInput(event: CustomEvent<string>) { 
+        searchQuery = event.detail; 
+    }
+
+    function handleSearchClear() { 
+        searchQuery = ''; 
+    }
 </script>
 
 
@@ -30,7 +48,15 @@
         </div>
     </header>
 
-    {#if favoriteStore.items.length == 0}
+    <div class="search-section"> 
+        <search-bar 
+            placeholder="Search favorites..." 
+            onvalueChange={handleSearchInput} 
+            onclear={handleSearchClear} 
+        ></search-bar> 
+    </div> 
+    
+    {#if favoriteCount === 0}
         <div class="empty-state">
             <div class="empty-icon" aria-hidden="true">
                 <span class="material-symbols-outlined">
@@ -42,24 +68,39 @@
 
             <p>Save recipes from Discover and they'll appear here.</p>
         </div>
+    {:else if filteredFavorites.length === 0} 
+        <div class="empty-state"> 
+            <div class="empty-icon" aria-hidden="true" > 
+                <span class="material-symbols-outlined"> search_off </span> 
+            </div> 
+            
+            <h2>No favorites found</h2> 
+            <p> No saved recipes match "{searchQuery}". </p> 
+        </div>
     {:else}
         <div class="results-header">
-            <h2>Saved recipes</h2>
+            <h2>
+                {searchQuery.trim() 
+                    ? `Search results for "${searchQuery.trim()}"` 
+                    : 'Saved recipes'}
+            </h2>
 
             <span>
-                {favoriteStore.items.length}
-                {favoriteStore.items.length === 1 ? 'recipe' : 'recipes'}
+                {searchQuery.trim() 
+                    ? `${filteredFavoriteCount} of ${favoriteCount}` 
+                    : `${favoriteCount} ${ favoriteCount === 1 ? 'recipe' : 'recipes' }`}
             </span>
         </div>
 
 
         <div class="grid">
-            {#each favoriteStore.items as recipe(recipe.id)}
+            {#each filteredFavorites as recipe(recipe.id)}
                 <recipe-card
                     cardTitle={recipe.title}
                     image={recipe.thumb}
+                    area={recipe.area}
                     isFavorite={true}
-                    onfavoriteToggle={() => favoriteStore.toggle(recipe)}
+                    onfavoriteToggle={() => favoriteActions.toggleFavorite(recipe)}
                     oncardClick={() => handleCardClicked(recipe.id)}
                 ></recipe-card>
             {/each}
@@ -112,6 +153,10 @@
 
         font-size: 1rem;
         line-height: 1.6;
+    }
+
+    .search-section { 
+        margin-bottom: 2rem;
     }
 
     .results-header {

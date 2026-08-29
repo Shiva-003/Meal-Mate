@@ -3,7 +3,7 @@
 
     import RecipeForm from '$lib/components/RecipeForm.svelte';
     import { customRecipes } from '$lib/store/recipes.svelte';
-    import { favoriteStore } from '$lib/store/favorites.svelte';
+    import { favoriteActions } from '$lib/utils/favoriteActions';
     import { recipeModal } from '$lib/store/recipeModal.svelte';
 
     import type { Recipe } from '$lib/types/recipe';
@@ -11,8 +11,20 @@
 
     import { saveCustomRecipe, deleteCustomRecipe } from '$lib/utils/customRecipeActions';
 
+    let searchQuery = $state('');
+
     const recipes = $derived(customRecipes.list());
+
+    const filteredRecipes = $derived(
+        recipes.filter((recipe) =>
+            recipe.title
+                .toLowerCase()
+                .includes(searchQuery.trim().toLowerCase())
+        )
+    );
+
     const recipeCount = $derived(recipes.length);
+    const filteredRecipeCount = $derived(filteredRecipes.length);
 
     let recipeToDelete = $state<Recipe | null>(null);
 
@@ -43,13 +55,21 @@
     function confirmDelete() {
         if (!recipeToDelete) return;
 
-        deleteCustomRecipe(recipeToDelete.id);
+        deleteCustomRecipe(recipeToDelete.id, recipeToDelete.title);
 
         recipeToDelete = null;
     }
 
     function openRecipe(recipe: Recipe) {
         goto(`/recipe/${recipe.id}`);
+    }
+
+    function handleSearchInput(event: CustomEvent<string>) {
+        searchQuery = event.detail;
+    }
+
+    function handleSearchClear() {
+        searchQuery = '';
     }
 </script>
 
@@ -63,17 +83,17 @@
 </svelte:head>
 
 <!-- Create / Edit recipe modal -->
-<rc-modal
-    class="recipe-modal"
-    open={recipeModal.isOpen}
-    modalTitle={
-        recipeModal.editingRecipe
-            ? 'Edit recipe'
-            : 'Add a recipe'
-    }
-    onclose={() => recipeModal.close()}
->
-    {#if recipeModal.isOpen}
+{#if recipeModal.isOpen}
+    <rc-modal
+        class="recipe-modal"
+        open={true}
+        modalTitle={
+            recipeModal.editingRecipe
+                ? 'Edit recipe'
+                : 'Add a recipe'
+        }
+        onclose={() => recipeModal.close()}
+    >
         <RecipeForm
             initial={recipeModal.editingRecipe ?? undefined}
             submitLabel={
@@ -83,8 +103,8 @@
             }
             onSubmit={handleRecipeSubmit}
         />
-    {/if}
-</rc-modal>
+    </rc-modal>
+{/if}
 
 <!-- Delete confirmation modal -->
 {#if recipeToDelete}
@@ -157,6 +177,14 @@
         </button>
     </header>
 
+    <div class="search-section">
+        <search-bar
+            placeholder="Search my recipes..."
+            onvalueChange={handleSearchInput}
+            onclear={handleSearchClear}
+        ></search-bar>
+    </div>
+
     {#if recipeCount === 0}
         <div class="empty-state">
             <span
@@ -181,26 +209,48 @@
                 Create a recipe
             </button>
         </div>
+    {:else if filteredRecipes.length === 0}
+        <div class="empty-state">
+            <span
+                class="material-symbols-outlined"
+                aria-hidden="true"
+            >
+                search_off
+            </span>
+
+            <h2>No recipes found</h2>
+
+            <p>
+                No recipes match
+                "{searchQuery}".
+            </p>
+        </div>
     {:else}
         <div class="results-header">
-            <h2>Your recipes</h2>
+            <h2>
+                {searchQuery.trim()
+                    ? `Search results for "${searchQuery.trim()}"`
+                    : 'Your recipes'}
+            </h2>
 
             <span>
-                {recipeCount}
-                {recipeCount === 1 ? 'recipe' : 'recipes'}
+                {searchQuery.trim()
+                    ? `${filteredRecipeCount} of ${recipeCount}`
+                    : `${recipeCount} ${recipeCount === 1 ? 'recipe' : 'recipes'}`}
             </span>
         </div>
 
         <div class="grid">
-            {#each recipes as recipe (recipe.id)}
+            {#each filteredRecipes as recipe (recipe.id)}
                 <article class="recipe-item">
                     <recipe-card
                         recipeId={recipe.id}
                         cardTitle={recipe.title}
                         image={recipe.thumb}
-                        isFavorite={favoriteStore.isFavorite(recipe.id)}
+                        area={recipe.area}
+                        isFavorite={favoriteActions.isFavorite(recipe.id)}
                         onfavoriteToggle={() =>
-                            favoriteStore.toggle(recipe)
+                            favoriteActions.toggleFavorite(recipe)
                         }
                         oncardClick={() => openRecipe(recipe)}
                     >
@@ -302,6 +352,10 @@
 
         font-size: 1rem;
         line-height: 1.6;
+    }
+
+    .search-section {
+        margin-bottom: 2rem;
     }
 
     .add-button,

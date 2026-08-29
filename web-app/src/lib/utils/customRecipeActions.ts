@@ -3,6 +3,7 @@ import type { RecipeFormValues } from '$lib/validation/recipeSchema';
 
 import { customRecipes } from '$lib/store/recipes.svelte';
 import { favoriteStore } from '$lib/store/favorites.svelte';
+import { toastStore } from '$lib/store/toast.svelte';
 
 export function saveCustomRecipe(values: RecipeFormValues, existing?: Recipe): Recipe {
     const recipe: Recipe = existing
@@ -26,13 +27,24 @@ export function saveCustomRecipe(values: RecipeFormValues, existing?: Recipe): R
 
     customRecipes.save(recipe);
 
+    toastStore.success(
+		existing
+			? 'Recipe updated successfully.'
+			: 'Recipe created successfully.'
+	);
+
     return recipe;
 }
 
-export function deleteCustomRecipe(recipeId: string): void {
+export function deleteCustomRecipe(recipeId: string, recipeTitle: string): void {
     customRecipes.remove(recipeId);
+
+    toastStore.success(
+		`"${recipeTitle}" was deleted.`
+	);
 
     // A deleted recipe should not remain in favorites.
     favoriteStore.remove(recipeId);
+    
 }
 

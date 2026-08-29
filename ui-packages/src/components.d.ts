@@ -5,6 +5,8 @@
  * It contains typing information for all components that exist in this project.
  */
 import { HTMLStencilElement, JSXBase } from "@stencil/core/internal";
+import { Toast } from "./components/toast-container/toast-container";
+export { Toast } from "./components/toast-container/toast-container";
 export namespace Components {
     interface FilterChip {
         "name": string;
@@ -17,12 +19,36 @@ export namespace Components {
         "open": boolean;
     }
     interface RecipeCard {
+        /**
+          * @default ''
+         */
+        "area": string;
         "cardTitle": string;
+        /**
+          * @default ''
+         */
+        "country": string;
         "image": string;
         /**
           * @default false
          */
         "isFavorite": boolean;
+    }
+    interface SearchBar {
+        /**
+          * @default false
+         */
+        "disabled": boolean;
+        /**
+          * @default 'Search recipes...'
+         */
+        "placeholder": string;
+    }
+    interface ToastContainer {
+        /**
+          * @default []
+         */
+        "toasts": Toast[];
     }
 }
 export interface RcModalCustomEvent<T> extends CustomEvent<T> {
@@ -32,6 +58,14 @@ export interface RcModalCustomEvent<T> extends CustomEvent<T> {
 export interface RecipeCardCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLRecipeCardElement;
+}
+export interface SearchBarCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLSearchBarElement;
+}
+export interface ToastContainerCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLToastContainerElement;
 }
 declare global {
     interface HTMLFilterChipElement extends Components.FilterChip, HTMLStencilElement {
@@ -75,10 +109,47 @@ declare global {
         prototype: HTMLRecipeCardElement;
         new (): HTMLRecipeCardElement;
     };
+    interface HTMLSearchBarElementEventMap {
+        "valueChange": string;
+        "clear": void;
+    }
+    interface HTMLSearchBarElement extends Components.SearchBar, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLSearchBarElementEventMap>(type: K, listener: (this: HTMLSearchBarElement, ev: SearchBarCustomEvent<HTMLSearchBarElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLSearchBarElementEventMap>(type: K, listener: (this: HTMLSearchBarElement, ev: SearchBarCustomEvent<HTMLSearchBarElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLSearchBarElement: {
+        prototype: HTMLSearchBarElement;
+        new (): HTMLSearchBarElement;
+    };
+    interface HTMLToastContainerElementEventMap {
+        "toastDismiss": string;
+    }
+    interface HTMLToastContainerElement extends Components.ToastContainer, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLToastContainerElementEventMap>(type: K, listener: (this: HTMLToastContainerElement, ev: ToastContainerCustomEvent<HTMLToastContainerElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLToastContainerElementEventMap>(type: K, listener: (this: HTMLToastContainerElement, ev: ToastContainerCustomEvent<HTMLToastContainerElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLToastContainerElement: {
+        prototype: HTMLToastContainerElement;
+        new (): HTMLToastContainerElement;
+    };
     interface HTMLElementTagNameMap {
         "filter-chip": HTMLFilterChipElement;
         "rc-modal": HTMLRcModalElement;
         "recipe-card": HTMLRecipeCardElement;
+        "search-bar": HTMLSearchBarElement;
+        "toast-container": HTMLToastContainerElement;
     }
 }
 declare namespace LocalJSX {
@@ -96,7 +167,15 @@ declare namespace LocalJSX {
         "open"?: boolean;
     }
     interface RecipeCard {
+        /**
+          * @default ''
+         */
+        "area"?: string;
         "cardTitle": string;
+        /**
+          * @default ''
+         */
+        "country"?: string;
         "image": string;
         /**
           * @default false
@@ -104,6 +183,25 @@ declare namespace LocalJSX {
         "isFavorite"?: boolean;
         "onCardClick"?: (event: RecipeCardCustomEvent<void>) => void;
         "onFavoriteToggle"?: (event: RecipeCardCustomEvent<boolean>) => void;
+    }
+    interface SearchBar {
+        /**
+          * @default false
+         */
+        "disabled"?: boolean;
+        "onClear"?: (event: SearchBarCustomEvent<void>) => void;
+        "onValueChange"?: (event: SearchBarCustomEvent<string>) => void;
+        /**
+          * @default 'Search recipes...'
+         */
+        "placeholder"?: string;
+    }
+    interface ToastContainer {
+        "onToastDismiss"?: (event: ToastContainerCustomEvent<string>) => void;
+        /**
+          * @default []
+         */
+        "toasts"?: Toast[];
     }
 
     interface FilterChipAttributes {
@@ -117,12 +215,20 @@ declare namespace LocalJSX {
         "cardTitle": string;
         "image": string;
         "isFavorite": boolean;
+        "area": string;
+        "country": string;
+    }
+    interface SearchBarAttributes {
+        "placeholder": string;
+        "disabled": boolean;
     }
 
     interface IntrinsicElements {
         "filter-chip": Omit<FilterChip, keyof FilterChipAttributes> & { [K in keyof FilterChip & keyof FilterChipAttributes]?: FilterChip[K] } & { [K in keyof FilterChip & keyof FilterChipAttributes as `attr:${K}`]?: FilterChipAttributes[K] } & { [K in keyof FilterChip & keyof FilterChipAttributes as `prop:${K}`]?: FilterChip[K] } & OneOf<"name", FilterChip["name"], FilterChipAttributes["name"]>;
         "rc-modal": Omit<RcModal, keyof RcModalAttributes> & { [K in keyof RcModal & keyof RcModalAttributes]?: RcModal[K] } & { [K in keyof RcModal & keyof RcModalAttributes as `attr:${K}`]?: RcModalAttributes[K] } & { [K in keyof RcModal & keyof RcModalAttributes as `prop:${K}`]?: RcModal[K] };
         "recipe-card": Omit<RecipeCard, keyof RecipeCardAttributes> & { [K in keyof RecipeCard & keyof RecipeCardAttributes]?: RecipeCard[K] } & { [K in keyof RecipeCard & keyof RecipeCardAttributes as `attr:${K}`]?: RecipeCardAttributes[K] } & { [K in keyof RecipeCard & keyof RecipeCardAttributes as `prop:${K}`]?: RecipeCard[K] } & OneOf<"cardTitle", RecipeCard["cardTitle"], RecipeCardAttributes["cardTitle"]> & OneOf<"image", RecipeCard["image"], RecipeCardAttributes["image"]>;
+        "search-bar": Omit<SearchBar, keyof SearchBarAttributes> & { [K in keyof SearchBar & keyof SearchBarAttributes]?: SearchBar[K] } & { [K in keyof SearchBar & keyof SearchBarAttributes as `attr:${K}`]?: SearchBarAttributes[K] } & { [K in keyof SearchBar & keyof SearchBarAttributes as `prop:${K}`]?: SearchBar[K] };
+        "toast-container": ToastContainer;
     }
 }
 export { LocalJSX as JSX };
@@ -132,6 +238,8 @@ declare module "@stencil/core" {
             "filter-chip": LocalJSX.IntrinsicElements["filter-chip"] & JSXBase.HTMLAttributes<HTMLFilterChipElement>;
             "rc-modal": LocalJSX.IntrinsicElements["rc-modal"] & JSXBase.HTMLAttributes<HTMLRcModalElement>;
             "recipe-card": LocalJSX.IntrinsicElements["recipe-card"] & JSXBase.HTMLAttributes<HTMLRecipeCardElement>;
+            "search-bar": LocalJSX.IntrinsicElements["search-bar"] & JSXBase.HTMLAttributes<HTMLSearchBarElement>;
+            "toast-container": LocalJSX.IntrinsicElements["toast-container"] & JSXBase.HTMLAttributes<HTMLToastContainerElement>;
         }
     }
 }

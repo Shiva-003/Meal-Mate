@@ -9,6 +9,8 @@ export class RecipeCard {
   @Prop() cardTitle!: string;
   @Prop() image!:string;
   @Prop() isFavorite: boolean = false;
+  @Prop() area: string = '';
+  @Prop() country: string = '';
 
   @Event() favoriteToggle!: EventEmitter<boolean>;
   @Event() cardClick!: EventEmitter<void>;
@@ -78,6 +80,22 @@ export class RecipeCard {
             <h3 class="title" part="title">
               {this.cardTitle}
             </h3>
+
+            {this.area && (
+              <div class="meta" part="meta">
+                <span class="area">
+                  {this.area}
+                </span>
+              </div>
+            )}
+
+            {this.country && (
+              <div class="meta" part="meta">
+                <span class="country">
+                  {this.country}
+                </span>
+              </div>
+            )}
 
             <div class="footer" part="footer">
               <slot></slot>

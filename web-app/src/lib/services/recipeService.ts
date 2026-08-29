@@ -13,3 +13,7 @@ export function getRecipeById(id: string): Promise<Recipe | null> {
 export function listCategories(): Promise<Category[]> {
   return mealdb.listCategories();
 }
+
+export function searchRecipes(term: string) {
+  return mealdb.searchByName(term);
+}

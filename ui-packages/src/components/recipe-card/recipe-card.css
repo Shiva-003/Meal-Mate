@@ -124,6 +124,16 @@
   overflow: hidden;
 }
 
+.area, .country {
+  display: inline-flex;
+  align-items: center;
+  background: var(--rc-tag-bg);
+  color: var(--rc-muted-color);
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+}
+
 .meta {
   display: flex;
   flex-wrap: wrap;

@@ -6,12 +6,17 @@
 	import Navbar from '$lib/components/Navbar.svelte';
 	import { favoriteStore } from '$lib/store/favorites.svelte';
 	import { customRecipes } from '$lib/store/recipes.svelte';
+	import { toastStore } from '$lib/store/toast.svelte';
 
 	let { children } = $props();
 
 	if(browser){
 		defineCustomElements()
 	}
+
+	const toastItems = $derived(
+		$state.snapshot(toastStore.items)
+	);
 
 	onMount(() => {
 		favoriteStore.loadInitialData();
@@ -25,6 +30,12 @@
 </svelte:head>
 
 <div class="app">
+	<toast-container
+		toasts={toastItems}
+		ontoastDismiss={(event) =>
+			toastStore.dismiss(event.detail)}
+	></toast-container>
+
 	<Navbar />
 
 	<main class="page-content">

@@ -1,12 +1,14 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { browseByCategory, listCategories } from '$lib/services/recipeService';
+	import { browseByCategory, listCategories, searchRecipes } from '$lib/services/recipeService';
 	import type { RecipeSummary, Category } from '$lib/types/recipe';
-	import { favoriteStore } from '$lib/store/favorites.svelte';
+	import { favoriteActions } from '$lib/utils/favoriteActions';
 	import { goto } from '$app/navigation';
+	import { toastStore } from '$lib/store/toast.svelte';
 
 	const PAGE_SIZE = 9;
 	const DEFAULT_CATEGORY = 'Dessert';
+	const DEBOUNCE_MS = 300;
 
 	let categories = $state<Category[]>([]);
 	let selectedCategory = $state<string>(DEFAULT_CATEGORY);
@@ -16,42 +18,65 @@
 	let loading = $state(false);
 	let error = $state<string | null>(null);
 
+	let searchQuery = $state('');
+	let isSearching = $state(false);
+
+	let searchTimeout: ReturnType<typeof setTimeout>;
+
 	const visibleRecipes = $derived(allResults.slice(0, visibleCount));
 	const hasMore = $derived(visibleCount < allResults.length);
 
 	onMount(async () => {
 		try {
 			categories = await listCategories();
-			await runFetch();
+			await fetchRecipes();
 		} catch {
 			error = 'Could not load categories. Please try again.';
 		}
 	});
 
-	async function runFetch() {
+	async function fetchRecipes() {
 		loading = true;
 		error = null;
 		visibleCount = PAGE_SIZE;
 
 		try {
-			allResults = await browseByCategory(selectedCategory);
+			if (searchQuery.trim()) {
+				isSearching = true;
+				allResults = await searchRecipes(
+					searchQuery.trim()
+				);
+			} else {
+				isSearching = false;
+				allResults =
+					await browseByCategory(selectedCategory);
+			}
 		} catch {
 			allResults = [];
 			error = 'Could not load recipes. Please try again.';
+			toastStore.error(error);
 		} finally {
 			loading = false;
+			isSearching = false;
 		}
 	}
 
-	$effect(() => {
-		selectedCategory;
+	function handleSearchInput(event: CustomEvent<string>) {
+		searchQuery = event.detail;
 
-		if (categories.length === 0) {
-			return;
-		}
+		clearTimeout(searchTimeout);
 
-		runFetch();
-	});
+		searchTimeout = setTimeout(() => {
+			fetchRecipes();
+		}, DEBOUNCE_MS);
+	}
+
+	function handleSearchClear() {
+		clearTimeout(searchTimeout);
+		searchQuery = '';
+		fetchRecipes();
+	}
+
 
 	function loadMore() {
 		visibleCount += PAGE_SIZE;
@@ -62,7 +87,11 @@
 			return;
 		}
 
+		clearTimeout(searchTimeout);
+
+		searchQuery = '';
 		selectedCategory = category;
+		fetchRecipes();
 	}
 
 	function handleChipKeyDown(event: KeyboardEvent, category: string) {
@@ -73,7 +102,7 @@
 	}
 
 	function handleCardClicked(id: string){
-		goto(`recipe/${id}`)
+		goto(`/recipe/${id}`)
 	}
 </script>
 
@@ -96,20 +125,30 @@
 		</div>
 	</header>
 
-	<nav class="categories" aria-label="Recipe categories">
-		{#each categories as category (category.id)}
-			<filter-chip
-				role="button"
-				tabindex="0"
-				name={category.name}
-				aria-pressed={selectedCategory === category.name}
-				onclick={() => handleChipClicked(category.name)}
-				onkeydown={(event: KeyboardEvent) =>
-					handleChipKeyDown(event, category.name)}
-			>
-			</filter-chip>
-		{/each}
-	</nav>
+	<div class="search-section">
+		<search-bar
+			placeholder="Search recipes..."
+			onvalueChange={handleSearchInput}
+			onclear={handleSearchClear}
+		></search-bar>
+	</div>
+
+	{#if !searchQuery.trim()}
+		<nav class="categories" aria-label="Recipe categories">
+			{#each categories as category (category.id)}
+				<filter-chip
+					role="button"
+					tabindex="0"
+					name={category.name}
+					aria-pressed={selectedCategory === category.name}
+					onclick={() => handleChipClicked(category.name)}
+					onkeydown={(event: KeyboardEvent) =>
+						handleChipKeyDown(event, category.name)}
+				>
+				</filter-chip>
+			{/each}
+		</nav>
+	{/if}
 
 	{#if loading}
 		<div class="state" aria-live="polite">
@@ -120,7 +159,7 @@
 		<div class="state error-state" role="alert">
 			<p>{error}</p>
 
-			<button class="retry-button" onclick={runFetch}>
+			<button class="retry-button" onclick={fetchRecipes}>
 				Try again
 			</button>
 		</div>
@@ -136,7 +175,12 @@
 		</div>
 	{:else}
 		<div class="results-header">
-			<h2>{selectedCategory}</h2>
+			<h2>
+				{searchQuery.trim()
+					? `Search results for "${searchQuery.trim()}"`
+					: selectedCategory}
+			</h2>
+
 			<span>{allResults.length} recipes</span>
 		</div>
 
@@ -145,8 +189,9 @@
 				<recipe-card
 					cardTitle={recipe.title}
 					image={recipe.thumb}
-					isFavorite={favoriteStore.isFavorite(recipe.id)}
-					onfavoriteToggle={() => favoriteStore.toggle(recipe)}
+					area={recipe.area}
+					isFavorite={favoriteActions.isFavorite(recipe.id)}
+					onfavoriteToggle={() => favoriteActions.toggleFavorite(recipe)}
 					oncardClick={() => handleCardClicked(recipe.id)}
 				></recipe-card>
 			{/each}
@@ -202,6 +247,10 @@
 		color: var(--muted-color);
 		font-size: 1rem;
 		line-height: 1.6;
+	}
+
+	.search-section {
+		margin-bottom: 1.25rem;
 	}
 
 	.categories {

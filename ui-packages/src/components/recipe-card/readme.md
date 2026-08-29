@@ -9,7 +9,9 @@
 
 | Property                 | Attribute     | Description | Type      | Default     |
 | ------------------------ | ------------- | ----------- | --------- | ----------- |
+| `area`                   | `area`        |             | `string`  | `''`        |
 | `cardTitle` _(required)_ | `card-title`  |             | `string`  | `undefined` |
+| `country`                | `country`     |             | `string`  | `''`        |
 | `image` _(required)_     | `image`       |             | `string`  | `undefined` |
 | `isFavorite`             | `is-favorite` |             | `boolean` | `false`     |
 
@@ -40,6 +42,7 @@
 | `"image"`             |             |
 | `"image-placeholder"` |             |
 | `"image-wrap"`        |             |
+| `"meta"`              |             |
 | `"title"`             |             |
 
 

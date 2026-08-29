@@ -19,5 +19,11 @@ export default defineConfig({
 	],
 	optimizeDeps: {
 		exclude: ['@shivamjayara/ui-packages']
+	},
+	server: {
+		fs: {
+			// Allow serving files from one level up to support npm link
+			allow: ['..'] 
+		}
 	}
 });
