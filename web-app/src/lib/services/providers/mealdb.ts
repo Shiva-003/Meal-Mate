@@ -239,6 +239,9 @@ export async function searchByName(term: string){
                 id: meal.idMeal,
                 title: meal.strMeal,
                 thumb: meal.strMealThumb,
+                country: meal.strCountry,
+                area: meal.strArea,
+                category: meal.strCategory,
                 isCustom: false
             }))
         }

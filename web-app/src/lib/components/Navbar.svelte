@@ -53,8 +53,7 @@
 
     .container{
         min-height: 72px;
-        width: 100%;
-		max-width: 1040px;
+        max-width: 1040px;
 		margin-inline: auto;
         padding: 0 var(--horizontal-padding);
 
@@ -62,6 +61,7 @@
         align-items: center;
         justify-content: space-between;
         gap: var(--nav-gap);
+        flex-wrap: wrap;
     }
 
     .logo {
@@ -208,9 +208,8 @@
         }
 
         .options-container {
-            width: 100%;
-            justify-content: space-between;
-            gap: 1rem;
+            flex-direction: column;
+            align-items: stretch;
         }
 
         .links {
@@ -233,12 +232,6 @@
         .logo {
             text-align: center;
         }
-
-        .options-container {
-            flex-direction: column;
-            align-items: stretch;
-        }
-
         .links {
             justify-content: center;
             gap: 1.25rem;

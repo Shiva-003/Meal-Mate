@@ -6,6 +6,7 @@
 	import Navbar from '$lib/components/Navbar.svelte';
 	import { favoriteStore } from '$lib/store/favorites.svelte';
 	import { customRecipes } from '$lib/store/recipes.svelte';
+	import { mealPlan } from '$lib/store/mealPlan.svelte';
 	import { toastStore } from '$lib/store/toast.svelte';
 
 	let { children } = $props();
@@ -21,6 +22,7 @@
 	onMount(() => {
 		favoriteStore.loadInitialData();
 		customRecipes.loadInitialData();
+		mealPlan.loadInitialData();
 	})
 
 </script>

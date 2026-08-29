@@ -15,7 +15,7 @@
 	let allResults = $state<RecipeSummary[]>([]);
 	let visibleCount = $state(PAGE_SIZE);
 
-	let loading = $state(false);
+	let loading = $state(true);
 	let error = $state<string | null>(null);
 
 	let searchQuery = $state('');
@@ -32,6 +32,7 @@
 			await fetchRecipes();
 		} catch {
 			error = 'Could not load categories. Please try again.';
+			loading = false;
 		}
 	});
 

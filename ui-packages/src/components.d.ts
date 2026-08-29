@@ -5,11 +5,26 @@
  * It contains typing information for all components that exist in this project.
  */
 import { HTMLStencilElement, JSXBase } from "@stencil/core/internal";
+import { AddMealEvent, DayMealChip, RemoveMealEvent } from "./components/rc-day-column/rc-day-column";
 import { Toast } from "./components/toast-container/toast-container";
+export { AddMealEvent, DayMealChip, RemoveMealEvent } from "./components/rc-day-column/rc-day-column";
 export { Toast } from "./components/toast-container/toast-container";
 export namespace Components {
     interface FilterChip {
         "name": string;
+    }
+    interface RcDayColumn {
+        "date": string;
+        "dayName": string;
+        "dayNumber": number;
+        /**
+          * @default false
+         */
+        "isToday": boolean;
+        /**
+          * @default []
+         */
+        "meals": DayMealChip[];
     }
     interface RcModal {
         "modalTitle"?: string;
@@ -51,6 +66,10 @@ export namespace Components {
         "toasts": Toast[];
     }
 }
+export interface RcDayColumnCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLRcDayColumnElement;
+}
 export interface RcModalCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLRcModalElement;
@@ -73,6 +92,24 @@ declare global {
     var HTMLFilterChipElement: {
         prototype: HTMLFilterChipElement;
         new (): HTMLFilterChipElement;
+    };
+    interface HTMLRcDayColumnElementEventMap {
+        "addMeal": AddMealEvent;
+        "removeMeal": RemoveMealEvent;
+    }
+    interface HTMLRcDayColumnElement extends Components.RcDayColumn, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLRcDayColumnElementEventMap>(type: K, listener: (this: HTMLRcDayColumnElement, ev: RcDayColumnCustomEvent<HTMLRcDayColumnElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLRcDayColumnElementEventMap>(type: K, listener: (this: HTMLRcDayColumnElement, ev: RcDayColumnCustomEvent<HTMLRcDayColumnElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLRcDayColumnElement: {
+        prototype: HTMLRcDayColumnElement;
+        new (): HTMLRcDayColumnElement;
     };
     interface HTMLRcModalElementEventMap {
         "close": void;
@@ -146,6 +183,7 @@ declare global {
     };
     interface HTMLElementTagNameMap {
         "filter-chip": HTMLFilterChipElement;
+        "rc-day-column": HTMLRcDayColumnElement;
         "rc-modal": HTMLRcModalElement;
         "recipe-card": HTMLRecipeCardElement;
         "search-bar": HTMLSearchBarElement;
@@ -157,6 +195,21 @@ declare namespace LocalJSX {
 
     interface FilterChip {
         "name": string;
+    }
+    interface RcDayColumn {
+        "date": string;
+        "dayName": string;
+        "dayNumber": number;
+        /**
+          * @default false
+         */
+        "isToday"?: boolean;
+        /**
+          * @default []
+         */
+        "meals"?: DayMealChip[];
+        "onAddMeal"?: (event: RcDayColumnCustomEvent<AddMealEvent>) => void;
+        "onRemoveMeal"?: (event: RcDayColumnCustomEvent<RemoveMealEvent>) => void;
     }
     interface RcModal {
         "modalTitle"?: string;
@@ -207,6 +260,12 @@ declare namespace LocalJSX {
     interface FilterChipAttributes {
         "name": string;
     }
+    interface RcDayColumnAttributes {
+        "dayName": string;
+        "dayNumber": number;
+        "date": string;
+        "isToday": boolean;
+    }
     interface RcModalAttributes {
         "open": boolean;
         "modalTitle": string;
@@ -225,6 +284,7 @@ declare namespace LocalJSX {
 
     interface IntrinsicElements {
         "filter-chip": Omit<FilterChip, keyof FilterChipAttributes> & { [K in keyof FilterChip & keyof FilterChipAttributes]?: FilterChip[K] } & { [K in keyof FilterChip & keyof FilterChipAttributes as `attr:${K}`]?: FilterChipAttributes[K] } & { [K in keyof FilterChip & keyof FilterChipAttributes as `prop:${K}`]?: FilterChip[K] } & OneOf<"name", FilterChip["name"], FilterChipAttributes["name"]>;
+        "rc-day-column": Omit<RcDayColumn, keyof RcDayColumnAttributes> & { [K in keyof RcDayColumn & keyof RcDayColumnAttributes]?: RcDayColumn[K] } & { [K in keyof RcDayColumn & keyof RcDayColumnAttributes as `attr:${K}`]?: RcDayColumnAttributes[K] } & { [K in keyof RcDayColumn & keyof RcDayColumnAttributes as `prop:${K}`]?: RcDayColumn[K] } & OneOf<"dayName", RcDayColumn["dayName"], RcDayColumnAttributes["dayName"]> & OneOf<"dayNumber", RcDayColumn["dayNumber"], RcDayColumnAttributes["dayNumber"]> & OneOf<"date", RcDayColumn["date"], RcDayColumnAttributes["date"]>;
         "rc-modal": Omit<RcModal, keyof RcModalAttributes> & { [K in keyof RcModal & keyof RcModalAttributes]?: RcModal[K] } & { [K in keyof RcModal & keyof RcModalAttributes as `attr:${K}`]?: RcModalAttributes[K] } & { [K in keyof RcModal & keyof RcModalAttributes as `prop:${K}`]?: RcModal[K] };
         "recipe-card": Omit<RecipeCard, keyof RecipeCardAttributes> & { [K in keyof RecipeCard & keyof RecipeCardAttributes]?: RecipeCard[K] } & { [K in keyof RecipeCard & keyof RecipeCardAttributes as `attr:${K}`]?: RecipeCardAttributes[K] } & { [K in keyof RecipeCard & keyof RecipeCardAttributes as `prop:${K}`]?: RecipeCard[K] } & OneOf<"cardTitle", RecipeCard["cardTitle"], RecipeCardAttributes["cardTitle"]> & OneOf<"image", RecipeCard["image"], RecipeCardAttributes["image"]>;
         "search-bar": Omit<SearchBar, keyof SearchBarAttributes> & { [K in keyof SearchBar & keyof SearchBarAttributes]?: SearchBar[K] } & { [K in keyof SearchBar & keyof SearchBarAttributes as `attr:${K}`]?: SearchBarAttributes[K] } & { [K in keyof SearchBar & keyof SearchBarAttributes as `prop:${K}`]?: SearchBar[K] };
@@ -236,6 +296,7 @@ declare module "@stencil/core" {
     export namespace JSX {
         interface IntrinsicElements {
             "filter-chip": LocalJSX.IntrinsicElements["filter-chip"] & JSXBase.HTMLAttributes<HTMLFilterChipElement>;
+            "rc-day-column": LocalJSX.IntrinsicElements["rc-day-column"] & JSXBase.HTMLAttributes<HTMLRcDayColumnElement>;
             "rc-modal": LocalJSX.IntrinsicElements["rc-modal"] & JSXBase.HTMLAttributes<HTMLRcModalElement>;
             "recipe-card": LocalJSX.IntrinsicElements["recipe-card"] & JSXBase.HTMLAttributes<HTMLRecipeCardElement>;
             "search-bar": LocalJSX.IntrinsicElements["search-bar"] & JSXBase.HTMLAttributes<HTMLSearchBarElement>;
