@@ -1,7 +1,7 @@
 {
   "name": "@shivamjayara/ui-packages",
-  "version": "0.0.4",
-  "description": "Stencil Component Starter",
+  "version": "0.6.0",
+  "description": "Reusable StencilJS Web Components for the Recipe Finder & Meal Planner application",
   "main": "dist/index.cjs.js",
   "module": "dist/index.js",
   "types": "dist/types/index.d.ts",
