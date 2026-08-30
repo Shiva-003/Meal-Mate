@@ -29,6 +29,16 @@ function isFavorite(id: string): boolean {
     return favoriteStore.isFavorite(id);
 }
 
+function clearAllFavorites(): void {
+    if (favoriteStore.count === 0) {
+        return;
+    }
+
+    favoriteStore.clearAll();
+
+    toastStore.info('All favorites have been removed.');
+}
+
 export const favoriteActions = {
     get items() {
 		return favoriteStore.items;
@@ -39,5 +49,6 @@ export const favoriteActions = {
 	},
     isFavorite,
     removeFavorite,
-    toggleFavorite
+    toggleFavorite,
+    clearAllFavorites
 };

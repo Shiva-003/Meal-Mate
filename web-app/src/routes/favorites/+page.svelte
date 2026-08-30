@@ -8,6 +8,7 @@
     
     let searchQuery = $state('');
     let visibleCount = $state(PAGE_SIZE);
+    let isClearFavoritesModalOpen = $state(false);
     
     const filteredFavorites = $derived( 
         favoriteActions.items.filter((recipe) => 
@@ -44,6 +45,21 @@
         searchQuery = ''; 
         visibleCount = PAGE_SIZE;
     }
+
+    function openClearFavoritesModal() {
+        isClearFavoritesModalOpen = true;
+    }
+
+    function closeClearFavoritesModal() {
+        isClearFavoritesModalOpen = false;
+    }
+
+    function confirmClearFavorites() {
+        favoriteActions.clearAllFavorites();
+        isClearFavoritesModalOpen = false;
+        visibleCount = PAGE_SIZE;
+        searchQuery = '';
+    }
 </script>
 
 
@@ -56,6 +72,43 @@
     />
 </svelte:head>
 
+{#if isClearFavoritesModalOpen}
+    <rc-modal
+        open={true}
+        modalTitle="Clear all favorites?"
+        onclose={closeClearFavoritesModal}
+    >
+        <div class="delete-confirmation">
+            <p>
+                Are you sure you want to remove all of your
+                saved recipes from favorites?
+            </p>
+
+            <p class="warning">
+                This action cannot be undone.
+            </p>
+
+            <div class="delete-actions">
+                <button
+                    type="button"
+                    class="cancel-button"
+                    onclick={closeClearFavoritesModal}
+                >
+                    Cancel
+                </button>
+
+                <button
+                    type="button"
+                    class="confirm-delete-button"
+                    onclick={confirmClearFavorites}
+                >
+                    Clear favorites
+                </button>
+            </div>
+        </div>
+    </rc-modal>
+{/if}
+
 <section class="favorites page-container">
     <header class="page-header page-header--underlined">
         <div>
@@ -64,7 +117,7 @@
             <h1 class="page-title">Your favorites</h1>
             
             <p class="page-description">
-                Reciepes you've saved for later.
+                Recipes you've saved for later.
             </p>
         </div>
     </header>
@@ -105,12 +158,31 @@
                     ? `Search results for "${searchQuery.trim()}"` 
                     : 'Saved recipes'}
             </h2>
+            
+            <div class="results-actions">
+                <span>
+                    {searchQuery.trim() 
+                        ? `${filteredFavoriteCount} of ${favoriteCount}` 
+                        : `${favoriteCount} ${ favoriteCount === 1 ? 'recipe' : 'recipes' }`}
+                </span>
+                
+                {#if favoriteCount > 1}
+                    <button
+                        type="button"
+                        class="clear-favorites-button"
+                        onclick={openClearFavoritesModal}
+                    >
+                        <span
+                            class="material-symbols-outlined"
+                            aria-hidden="true"
+                        >
+                            delete_sweep
+                        </span>
 
-            <span>
-                {searchQuery.trim() 
-                    ? `${filteredFavoriteCount} of ${favoriteCount}` 
-                    : `${favoriteCount} ${ favoriteCount === 1 ? 'recipe' : 'recipes' }`}
-            </span>
+                        Clear favorites
+                    </button>
+                {/if}
+            </div>
         </div>
 
 
@@ -146,3 +218,50 @@
         {/if}
     {/if}
 </section>
+
+<style>
+    .results-actions {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .clear-favorites-button {
+        display: inline-flex;
+        align-items: baseline;
+        gap: 0.3rem;
+
+        padding: 0;
+        border: 0;
+
+        background: transparent;
+        color: #a33;
+
+        font: inherit;
+        font-size: 1rem;
+        font-weight: 600;
+
+        cursor: pointer;
+    }
+
+    .clear-favorites-button:hover {
+        color: #822;
+        text-decoration: underline;
+    }
+
+    .clear-favorites-button .material-symbols-outlined {
+        font-size: 1rem;
+    }
+
+    .clear-favorites-button:focus-visible {
+        outline: 2px solid #a33;
+        outline-offset: 3px;
+        border-radius: 3px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .clear-favorites-button {
+            transition: none;
+        }
+    }
+</style>

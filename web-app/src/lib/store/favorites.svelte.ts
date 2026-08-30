@@ -58,6 +58,11 @@ function toggle(recipe: RecipeSummary){
     persist();
 }
 
+function clearAll() {
+    favorites = [];
+    persist();
+}
+
 export const favoriteStore = {
     get items() {
         return favorites;
@@ -68,5 +73,6 @@ export const favoriteStore = {
     loadInitialData,
     isFavorite,
     toggle,
-    remove
+    remove,
+    clearAll
 }
