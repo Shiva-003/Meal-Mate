@@ -8,6 +8,22 @@ Reusable Web Components built with [StencilJS](https://stenciljs.com/) for the R
 npm install @shivamjayara/ui-packages
 ```
 
+### Component Imports
+
+Components can be imported directly from the package:
+
+```javascript
+import '@shivamjayara/ui-packages/recipe-card';
+import '@shivamjayara/ui-packages/filter-chip';
+import '@shivamjayara/ui-packages/search-bar';
+import '@shivamjayara/ui-packages/toast-container';
+import '@shivamjayara/ui-packages/rc-modal';
+import '@shivamjayara/ui-packages/rc-day-column';
+```
+
+Components are consumed through the published npm package using package subpath imports.
+
+
 ## Components
 
 | Component         | Description                                                       |
@@ -19,7 +35,10 @@ npm install @shivamjayara/ui-packages
 | `rc-modal`        | Reusable modal dialog.                                            |
 | `rc-day-column`   | Displays and manages meals for a day in the weekly planner.       |
 
-## Usage
+
+## Recipe Card API
+
+### Usage
 
 ```html
 <recipe-card
@@ -32,8 +51,6 @@ npm install @shivamjayara/ui-packages
   <button>View Recipe</button>
 </recipe-card>
 ```
-
-## Recipe Card API
 
 ### Properties
 

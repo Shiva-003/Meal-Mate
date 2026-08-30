@@ -1,8 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { browser } from '$app/env';
 	import favicon from '$lib/assets/favicon.svg';
-	import { defineCustomElements } from "@shivamjayara/ui-packages/loader";
 	import Navbar from '$lib/components/Navbar.svelte';
 	import { favoriteStore } from '$lib/store/favorites.svelte';
 	import { customRecipes } from '$lib/store/recipes.svelte';
@@ -11,15 +9,21 @@
 
 	let { children } = $props();
 
-	if(browser){
-		defineCustomElements()
-	}
-
 	const toastItems = $derived(
 		$state.snapshot(toastStore.items)
 	);
 
-	onMount(() => {
+	onMount(async () => {
+		// Load Stencil components only in the browser. 
+		await Promise.all([
+			import('@shivamjayara/ui-packages/recipe-card'),
+			import('@shivamjayara/ui-packages/filter-chip'),
+			import('@shivamjayara/ui-packages/search-bar'),
+			import('@shivamjayara/ui-packages/toast-container'),
+			import('@shivamjayara/ui-packages/rc-modal'),
+			import('@shivamjayara/ui-packages/rc-day-column')
+		]);
+		
 		favoriteStore.loadInitialData();
 		customRecipes.loadInitialData();
 		mealPlan.loadInitialData();

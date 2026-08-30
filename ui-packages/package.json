@@ -1,6 +1,6 @@
 {
   "name": "@shivamjayara/ui-packages",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Reusable StencilJS Web Components for the Recipe Finder & Meal Planner application",
   "main": "dist/index.cjs.js",
   "module": "dist/index.js",
@@ -13,9 +13,29 @@
       "import": "./dist/ui-packages/ui-packages.esm.js",
       "require": "./dist/ui-packages/ui-packages.cjs.js"
     },
-    "./my-component": {
-      "import": "./dist/components/my-component.js",
-      "types": "./dist/components/my-component.d.ts"
+    "./recipe-card": {
+      "import": "./dist/components/recipe-card.js",
+      "types": "./dist/components/recipe-card.d.ts"
+    },
+    "./filter-chip": {
+      "import": "./dist/components/filter-chip.js",
+      "types": "./dist/components/filter-chip.d.ts"
+    },
+    "./search-bar": {
+      "import": "./dist/components/search-bar.js",
+      "types": "./dist/components/search-bar.d.ts"
+    },
+    "./toast-container": {
+      "import": "./dist/components/toast-container.js",
+      "types": "./dist/components/toast-container.d.ts"
+    },
+    "./rc-modal": {
+      "import": "./dist/components/rc-modal.js",
+      "types": "./dist/components/rc-modal.d.ts"
+    },
+    "./rc-day-column": {
+      "import": "./dist/components/rc-day-column.js",
+      "types": "./dist/components/rc-day-column.d.ts"
     },
     "./loader": {
       "import": "./loader/index.js",
