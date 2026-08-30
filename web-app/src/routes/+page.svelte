@@ -4,8 +4,9 @@
 	import type { RecipeSummary, Category } from '$lib/types/recipe';
 	import { favoriteActions } from '$lib/utils/favoriteActions';
 	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import { toastStore } from '$lib/store/toast.svelte';
-	import { mealPlanPicker } from '$lib/store/mealPlanPicker.svelte';
+	import { mealPlanActions } from '$lib/utils/mealPlanActions';
 
 	const PAGE_SIZE = 9;
 	const DEFAULT_CATEGORY = 'Dessert';
@@ -20,7 +21,6 @@
 	let error = $state<string | null>(null);
 
 	let searchQuery = $state('');
-	let isSearching = $state(false);
 
 	let searchTimeout: ReturnType<typeof setTimeout>;
 
@@ -44,12 +44,10 @@
 
 		try {
 			if (searchQuery.trim()) {
-				isSearching = true;
 				allResults = await searchRecipes(
 					searchQuery.trim()
 				);
 			} else {
-				isSearching = false;
 				allResults =
 					await browseByCategory(selectedCategory);
 			}
@@ -59,7 +57,6 @@
 			toastStore.error(error);
 		} finally {
 			loading = false;
-			isSearching = false;
 		}
 	}
 
@@ -104,7 +101,7 @@
 	}
 
 	function handleCardClicked(id: string){
-		goto(`/recipe/${id}`)
+		goto(resolve(`/recipe/${id}`))
 	}
 </script>
 
@@ -199,7 +196,7 @@
 					<button
 						type="button"
 						class="planner-button"
-						onclick={() => mealPlanPicker.openForRecipe(recipe)}
+						onclick={() => mealPlanActions.picker.openForRecipe(recipe)}
 					>
 						<span class="material-symbols-outlined">
 							event

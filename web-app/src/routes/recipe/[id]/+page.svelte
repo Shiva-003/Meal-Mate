@@ -1,5 +1,6 @@
 <script lang="ts">
     import { goto } from '$app/navigation';
+    import { resolve } from '$app/paths';
     import type { PageData } from './$types';
     import { favoriteActions } from '$lib/utils/favoriteActions';
 	import { onMount } from 'svelte';
@@ -12,6 +13,7 @@
     import type { RecipeFormValues } from '$lib/validation/recipeSchema';
 
     import { saveCustomRecipe, deleteCustomRecipe } from '$lib/utils/customRecipeActions';
+    import { mealPlanActions } from '$lib/utils/mealPlanActions';
 
     let { data }: { data: PageData } = $props();
     
@@ -47,10 +49,12 @@
         favoriteActions.toggleFavorite({ 
             id: recipe.id, 
             title: recipe.title, 
-            thumb: recipe.thumb, 
+            thumb: recipe.thumb,
+            area: recipe.area,
+            country: recipe.country,
             category: recipe.category, 
-            isCustom: recipe.isCustom }); 
-        } 
+            isCustom: recipe.isCustom });
+    }
         
     function openEditModal() { 
         if (!recipe?.isCustom) 
@@ -76,7 +80,7 @@
         const title = recipeToDelete.title;
         deleteCustomRecipe(id, title);
         recipeToDelete = null; 
-        goto('/my-recipes'); 
+        goto(resolve('/my-recipes')); 
     } 
     
     function handleRecipeSubmit(values: RecipeFormValues) {
@@ -233,6 +237,21 @@
                 </span>
             </button>
         </header>
+
+        <button
+            type="button"
+            class="planner-button detail-planner-button"
+            onclick={() => mealPlanActions.picker.openForRecipe(recipe)}
+        >
+            <span
+                class="material-symbols-outlined"
+                aria-hidden="true"
+            >
+                event
+            </span>
+
+            Add to meal planner
+        </button>
 
         {#if recipe.isCustom}
             <div class="owner-actions">
@@ -546,6 +565,13 @@
             'opsz' 24;
     }
 
+    .detail-planner-button {
+        width: fit-content;
+        margin-top: 0;
+        margin-bottom: 1.5rem;
+        padding-inline: 1rem;
+    }
+    
     .owner-actions {
         display: flex;
         flex-wrap: wrap;

@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { goto } from "$app/navigation";
+    import { resolve } from "$app/paths";
     import { favoriteActions } from "$lib/utils/favoriteActions";
-    import { mealPlanPicker } from "$lib/store/mealPlanPicker.svelte";
+    import { mealPlanActions } from "$lib/utils/mealPlanActions";
     
     const PAGE_SIZE = 9;
     
@@ -31,7 +32,7 @@
     }
     
     function handleCardClicked(id: string) { 
-        goto(`/recipe/${id}`); 
+        goto(resolve(`/recipe/${id}`)); 
     } 
     
     function handleSearchInput(event: CustomEvent<string>) { 
@@ -126,7 +127,7 @@
                     <button
 						type="button"
 						class="planner-button"
-						onclick={() => mealPlanPicker.openForRecipe(recipe)}
+						onclick={() => mealPlanActions.picker.openForRecipe(recipe)}
 					>
 						<span class="material-symbols-outlined">
 							event

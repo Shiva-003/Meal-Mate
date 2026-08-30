@@ -1,7 +1,5 @@
 <script lang="ts">
-    import { mealPlan } from '$lib/store/mealPlan.svelte';
-    import { mealPlanPicker } from '$lib/store/mealPlanPicker.svelte';
-
+    import { mealPlanActions } from '$lib/utils/mealPlanActions';
     import { getWeekDays, formatWeekRange } from '$lib/utils/week';
 
 
@@ -33,11 +31,11 @@
         date: string,
         slot: 'breakfast' | 'lunch' | 'dinner'
     ) {
-        mealPlanPicker.open(date, slot);
+        mealPlanActions.openForDateAndSlot(date, slot);
     }
 
     function handleRemoveMeal(id: string) {
-        mealPlan.remove(id);
+        mealPlanActions.removeMeal(id);
     }
 </script>
 
@@ -112,8 +110,8 @@
         </h2>
 
         <span>
-            {mealPlan.count}
-            {mealPlan.count === 1
+            {mealPlanActions.count}
+            {mealPlanActions.count === 1
                 ? 'meal planned'
                 : 'meals planned'}
         </span>
@@ -121,7 +119,7 @@
 
     <div class="planner-grid">
         {#each weekDays as day (day.date)}
-            {@const meals = mealPlan.getForDate(day.date)
+            {@const meals = mealPlanActions.getForDate(day.date)
                     .map((entry) => ({
                         id: entry.id,
                         title: entry.recipe.title,

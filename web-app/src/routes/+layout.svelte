@@ -8,6 +8,7 @@
 	import { mealPlan } from '$lib/store/mealPlan.svelte';
 	import { toastStore } from '$lib/store/toast.svelte';
 	import MealPlanPickerModal from '$lib/components/MealPlanPickerModal.svelte';
+	import { mealPlanActions } from '$lib/utils/mealPlanActions';
 
 	let { children } = $props();
 
@@ -51,7 +52,9 @@
 	</main>
 
 	<!-- Meal Picker planner modal -->
-	<MealPlanPickerModal />
+	 {#if mealPlanActions.picker.isOpen}
+		<MealPlanPickerModal />
+	{/if}
 </div>
 
 <style>

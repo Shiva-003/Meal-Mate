@@ -1,6 +1,4 @@
 <script lang="ts">
-    import { mealPlanPicker } from '$lib/store/mealPlanPicker.svelte';
-    import { mealPlan } from '$lib/store/mealPlan.svelte';
     import { favoriteStore } from '$lib/store/favorites.svelte';
     import { customRecipes } from '$lib/store/recipes.svelte';
     import type { MealSlot } from '$lib/types/mealPlan';
@@ -8,6 +6,7 @@
     import { getWeekDays } from '$lib/utils/week';
     import { searchRecipes } from '$lib/services/recipeService';
     import { SvelteMap } from 'svelte/reactivity';
+    import { mealPlanActions } from '$lib/utils/mealPlanActions';
 
     const DEBOUNCE_MS = 300;
 
@@ -24,12 +23,12 @@
     const currentWeekDays = $derived.by(() => getWeekDays(0));
 
     $effect(() => {
-        if (!mealPlanPicker.isOpen) {
+        if (!mealPlanActions.picker.isOpen) {
             return;
         }
 
-        selectedDate = mealPlanPicker.date ?? null;
-        selectedSlot = mealPlanPicker.slot ?? null;
+        selectedDate = mealPlanActions.picker.date ?? null;
+        selectedSlot = mealPlanActions.picker.slot ?? null;
     });
 
     const localRecipes = $derived.by(() => {
@@ -60,14 +59,14 @@
             : localRecipes
     );
 
-     const selectedRecipe = $derived(mealPlanPicker.recipe);
+     const selectedRecipe = $derived(mealPlanActions.picker.recipe);
 
     const existingMeal = $derived.by(() => {
         if (!selectedDate || !selectedSlot) {
             return null;
         }
 
-        return mealPlan.getForDateAndSlot(
+        return mealPlanActions.getForDateAndSlot(
             selectedDate,
             selectedSlot
         );
@@ -124,14 +123,10 @@
     }
 
     function selectRecipe(recipe: RecipeSummary) {
-        /*
-         * If the modal is being used from the Planner,
-         * selecting a recipe should immediately add it.
-         */
-        if (mealPlanPicker.date && mealPlanPicker.slot) {
-            mealPlan.add(
-                mealPlanPicker.date,
-                mealPlanPicker.slot,
+        if (mealPlanActions.picker.date && mealPlanActions.picker.slot) {
+            mealPlanActions.addMeal(
+                mealPlanActions.picker.date,
+                mealPlanActions.picker.slot,
                 recipe
             );
 
@@ -139,12 +134,7 @@
             return;
         }
 
-        /*
-         * If opened from a recipe card,
-         * save the selected recipe and let the user
-         * choose day + meal slot.
-         */
-        mealPlanPicker.recipe = recipe;
+        mealPlanActions.picker.recipe = recipe;
     }
 
     function selectDate(date: string) {
@@ -156,11 +146,11 @@
     }
 
     function addSelectedRecipe() {
-         if (!selectedRecipe || !selectedDate || !selectedSlot) {
+        if (!selectedRecipe || !selectedDate || !selectedSlot) {
             return;
         }
 
-        mealPlan.add(
+        mealPlanActions.addMeal(
             selectedDate,
             selectedSlot,
             selectedRecipe
@@ -170,7 +160,7 @@
     }
 
     function close() {
-        mealPlanPicker.close();
+        mealPlanActions.picker.close();
 
         searchQuery = '';
         searchResults = [];
@@ -181,7 +171,7 @@
 </script>
 
 <rc-modal
-    open={mealPlanPicker.isOpen}
+    open={mealPlanActions.picker.isOpen}
     modal-title="Add to meal planner"
     onclose={close}
 >

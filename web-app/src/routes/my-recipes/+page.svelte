@@ -1,5 +1,6 @@
 <script lang="ts">
     import { goto } from '$app/navigation';
+    import { resolve } from '$app/paths';
 
     import RecipeForm from '$lib/components/RecipeForm.svelte';
     import { customRecipes } from '$lib/store/recipes.svelte';
@@ -10,7 +11,7 @@
     import type { RecipeFormValues } from '$lib/validation/recipeSchema';
 
     import { saveCustomRecipe, deleteCustomRecipe } from '$lib/utils/customRecipeActions';
-    import { mealPlanPicker } from '$lib/store/mealPlanPicker.svelte';
+    import { mealPlanActions } from '$lib/utils/mealPlanActions';
 
     let searchQuery = $state('');
     
@@ -73,7 +74,7 @@
     }
 
     function openRecipe(recipe: Recipe) {
-        goto(`/recipe/${recipe.id}`);
+        goto(resolve(`/recipe/${recipe.id}`));
     }
 
     function handleSearchInput(event: CustomEvent<string>) {
@@ -275,7 +276,7 @@
                         <button
                             type="button"
                             class="planner-button"
-                            onclick={() => mealPlanPicker.openForRecipe(recipe)}
+                            onclick={() => mealPlanActions.picker.openForRecipe(recipe)}
                         >
                             <span class="material-symbols-outlined">
                                 event
