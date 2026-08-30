@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '../app.css';
 	import { onMount } from 'svelte';
 	import favicon from '$lib/assets/favicon.svg';
 	import Navbar from '$lib/components/Navbar.svelte';
@@ -6,6 +7,7 @@
 	import { customRecipes } from '$lib/store/recipes.svelte';
 	import { mealPlan } from '$lib/store/mealPlan.svelte';
 	import { toastStore } from '$lib/store/toast.svelte';
+	import MealPlanPickerModal from '$lib/components/MealPlanPickerModal.svelte';
 
 	let { children } = $props();
 
@@ -47,6 +49,9 @@
 	<main class="page-content">
 		{@render children()}
 	</main>
+
+	<!-- Meal Picker planner modal -->
+	<MealPlanPickerModal />
 </div>
 
 <style>

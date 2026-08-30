@@ -10,8 +10,12 @@
     import type { RecipeFormValues } from '$lib/validation/recipeSchema';
 
     import { saveCustomRecipe, deleteCustomRecipe } from '$lib/utils/customRecipeActions';
+    import { mealPlanPicker } from '$lib/store/mealPlanPicker.svelte';
 
     let searchQuery = $state('');
+    
+    const PAGE_SIZE = 9;
+    let visibleCount = $state(PAGE_SIZE);
 
     const recipes = $derived(customRecipes.list());
 
@@ -21,6 +25,14 @@
                 .toLowerCase()
                 .includes(searchQuery.trim().toLowerCase())
         )
+    );
+
+    const visibleRecipes = $derived(
+        filteredRecipes.slice(0, visibleCount)
+    );
+
+    const hasMore = $derived(
+        visibleCount < filteredRecipes.length
     );
 
     const recipeCount = $derived(recipes.length);
@@ -66,10 +78,16 @@
 
     function handleSearchInput(event: CustomEvent<string>) {
         searchQuery = event.detail;
+        visibleCount = PAGE_SIZE;
     }
 
     function handleSearchClear() {
         searchQuery = '';
+        visibleCount = PAGE_SIZE;
+    }
+
+    function loadMore() {
+        visibleCount += PAGE_SIZE;
     }
 </script>
 
@@ -145,25 +163,25 @@
 {/if}
 
 <section
-    class="my-recipes"
+    class="my-recipes page-container"
     aria-labelledby="my-recipes-title"
 >
-    <header class="page-header">
+    <header class="page-header page-header--split">
         <div>
-            <p class="eyebrow">Your kitchen</p>
+            <p class="page-eyebrow">Your kitchen</p>
 
-            <h1 id="my-recipes-title">
+            <h1 class="page-title">
                 My Recipes
             </h1>
 
-            <p class="description">
+            <p class="page-description">
                 Create and manage your own recipes.
             </p>
         </div>
 
         <button
             type="button"
-            class="add-button"
+            class="primary-button add-button"
             onclick={openCreateModal}
         >
             <span
@@ -186,7 +204,7 @@
     </div>
 
     {#if recipeCount === 0}
-        <div class="empty-state">
+        <div class="state">
             <span
                 class="material-symbols-outlined"
                 aria-hidden="true"
@@ -210,7 +228,7 @@
             </button>
         </div>
     {:else if filteredRecipes.length === 0}
-        <div class="empty-state">
+        <div class="state">
             <span
                 class="material-symbols-outlined"
                 aria-hidden="true"
@@ -240,8 +258,8 @@
             </span>
         </div>
 
-        <div class="grid">
-            {#each filteredRecipes as recipe (recipe.id)}
+        <div class="recipe-grid">
+            {#each visibleRecipes as recipe (recipe.id)}
                 <article class="recipe-item">
                     <recipe-card
                         recipeId={recipe.id}
@@ -254,6 +272,19 @@
                         }
                         oncardClick={() => openRecipe(recipe)}
                     >
+                        <button
+                            type="button"
+                            class="planner-button"
+                            onclick={() => mealPlanPicker.openForRecipe(recipe)}
+                        >
+                            <span class="material-symbols-outlined">
+                                event
+                            </span>
+
+                            Add to planner
+                        </button>
+
+
                         <div class="card-actions">
                             <button
                                 type="button"
@@ -292,6 +323,14 @@
                 </article>
             {/each}
         </div>
+
+        {#if hasMore}
+            <div class="load-more">
+                <button type="button" onclick={loadMore}>
+                    Load more
+                </button>
+            </div>
+        {/if}
     {/if}
 </section>
 
@@ -299,63 +338,6 @@
 <style>
     .recipe-modal::part(dialog){
         max-width: 750px;
-    }
-
-    .my-recipes {
-        width: 100%;
-        max-width: 1040px;
-        margin-inline: auto;
-        padding-block: clamp(1.5rem, 4vw, 3rem);
-    }
-
-    .page-header {
-        display: flex;
-        align-items: flex-end;
-        justify-content: space-between;
-
-        gap: 1.5rem;
-
-        margin-bottom: 2rem;
-    }
-
-    .eyebrow {
-        margin: 0 0 0.35rem;
-
-        color: var(--accent);
-
-        font-size: 0.8rem;
-        font-weight: 700;
-
-        text-transform: uppercase;
-        letter-spacing: 0.12em;
-    }
-
-    h1 {
-        margin: 0;
-
-        color: var(--title-color);
-
-        font-size: clamp(
-            2rem,
-            5vw,
-            3.25rem
-        );
-
-        line-height: 1.05;
-        letter-spacing: -0.04em;
-    }
-
-    .description {
-        margin: 0.75rem 0 0;
-
-        color: var(--muted-color);
-
-        font-size: 1rem;
-        line-height: 1.6;
-    }
-
-    .search-section {
-        margin-bottom: 2rem;
     }
 
     .add-button,
@@ -384,39 +366,6 @@
     .add-button .material-symbols-outlined {
         font-size: 1.1rem;
     }
-
-    .results-header {
-        display: flex;
-        align-items: baseline;
-        justify-content: space-between;
-
-        gap: 1rem;
-
-        margin-bottom: 1rem;
-    }
-
-    .results-header h2 {
-        margin: 0;
-
-        color: var(--title-color);
-
-        font-size: 1.25rem;
-        font-weight: 600;
-    }
-
-    .results-header span {
-        color: var(--muted-color);
-        font-size: 0.875rem;
-    }
-
-    .grid {
-		display: grid;
-		grid-template-columns: repeat(
-			auto-fill,
-			minmax(min(100%, 280px), 1fr)
-		);
-		gap: clamp(1rem, 2vw, 1.5rem);
-	}
 
     .recipe-item {
         min-width: 0;
@@ -468,90 +417,12 @@
         font-size: 1.35rem;
     }
 
-    .empty-state {
-        min-height: 300px;
-
-        display: flex;
-        flex-direction: column;
-
-        align-items: center;
-        justify-content: center;
-
-        gap: 0.5rem;
-
-        text-align: center;
-
-        color: var(--muted-color);
-    }
-
-    .empty-state > .material-symbols-outlined {
+    .state > .material-symbols-outlined {
         margin-bottom: 0.25rem;
 
         color: var(--accent);
 
         font-size: 2.5rem;
-    }
-
-    .empty-state h2 {
-        margin: 0;
-
-        color: var(--title-color);
-
-        font-size: 1.25rem;
-    }
-
-    .empty-state p {
-        margin: 0 0 0.75rem;
-
-        font-size: 0.875rem;
-    }
-
-    .delete-confirmation {
-        padding: 0.5rem 0;
-    }
-
-    .delete-confirmation p {
-        margin: 0;
-        color: var(--title-color);
-        line-height: 1.5;
-    }
-
-    .delete-confirmation strong {
-        font-weight: 600;
-    }
-
-    .delete-confirmation .warning {
-        margin-top: 0.5rem;
-        color: var(--muted-color);
-        font-size: 0.875rem;
-    }
-
-    .delete-actions {
-        display: flex;
-        justify-content: flex-end;
-        gap: 0.75rem;
-        margin-top: 1.5rem;
-    }
-
-    .delete-actions button {
-        padding: 0.65rem 1rem;
-        border-radius: 8px;
-        font: inherit;
-        font-size: 0.875rem;
-        font-weight: 600;
-        cursor: pointer;
-    }
-
-    .cancel-button {
-        border: 1px solid #d7d7d3;
-        background: transparent;
-        color: var(--title-color);
-    }
-
-    .confirm-delete-button {
-        border: 1px solid #a33;
-        background: #a33;
-        color: white;
     }
 
     @media (max-width: 600px) {
@@ -562,19 +433,6 @@
 
         .add-button {
             width: 100%;
-        }
-
-        .grid {
-            grid-template-columns:
-                repeat(2, minmax(0, 1fr));
-
-            gap: 0.75rem;
-        }
-    }
-
-    @media (max-width: 400px) {
-        .grid {
-            grid-template-columns: 1fr;
         }
     }
 </style>

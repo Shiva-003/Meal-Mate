@@ -3,7 +3,6 @@
     import { mealPlanPicker } from '$lib/store/mealPlanPicker.svelte';
 
     import { getWeekDays, formatWeekRange } from '$lib/utils/week';
-    import MealPlanPickerModal from '$lib/components/MealPlanPickerModal.svelte';
 
 
     let weekOffset = $state(0);
@@ -51,33 +50,21 @@
     />
 </svelte:head>
 
-<!-- Meal Picker planner modal -->
-{#if mealPlanPicker.isOpen}
-    <rc-modal
-        open={mealPlanPicker.isOpen}
-        modalTitle="Meal Planner"
-        onclose={mealPlanPicker.close}
-    >
-        <MealPlanPickerModal></MealPlanPickerModal>
-    </rc-modal>
-{/if}
-
-
 <section
-    class="planner"
+    class="planner page-container"
     aria-labelledby="planner-title"
 >
-    <header class="page-header">
+    <header class="page-header page-header--split">
         <div>
-            <p class="eyebrow">
+            <p class="page-eyebrow">
                 Weekly planning
             </p>
 
-            <h1 id="planner-title">
+            <h1 class="page-title">
                 Meal Planner
             </h1>
 
-            <p class="description">
+            <p class="page-description">
                 Plan your meals for the week.
             </p>
         </div>
@@ -163,49 +150,6 @@
 </section>
 
 <style>
-    .planner {
-        width: 100%;
-		max-width: 1040px;
-		margin-inline: auto;
-		padding-block: clamp(1.5rem, 4vw, 3rem);
-    }
-
-    .page-header {
-        display: flex;
-        align-items: flex-end;
-        justify-content: space-between;
-
-        gap: 1.5rem;
-        margin-bottom: 2rem;
-    }
-
-    .eyebrow {
-        margin: 0 0 0.35rem;
-
-        color: var(--accent);
-
-        font-size: 0.8rem;
-        font-weight: 700;
-
-        text-transform: uppercase;
-        letter-spacing: 0.12em;
-    }
-
-    h1 {
-        margin: 0;
-        color: var(--title-color);
-        font-size: clamp(2rem, 5vw, 3.25rem );
-        line-height: 1.05;
-        letter-spacing: -0.04em;
-    }
-
-    .description {
-        margin: 0.75rem 0 0;
-        color: var(--muted-color);
-        font-size: 1rem;
-        line-height: 1.6;
-    }
-
     .week-controls {
         display: flex;
         align-items: center;

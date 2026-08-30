@@ -5,6 +5,7 @@
 	import { favoriteActions } from '$lib/utils/favoriteActions';
 	import { goto } from '$app/navigation';
 	import { toastStore } from '$lib/store/toast.svelte';
+	import { mealPlanPicker } from '$lib/store/mealPlanPicker.svelte';
 
 	const PAGE_SIZE = 9;
 	const DEFAULT_CATEGORY = 'Dessert';
@@ -115,12 +116,12 @@
 	/>
 </svelte:head>
 
-<section class="discover" aria-labelledby="discover-title">
-	<header class="page-header">
+<section class="discover page-container" aria-labelledby="discover-title">
+	<header class="page-header page-header--underlined">
 		<div>
-			<p class="eyebrow">Explore</p>
-			<h1 id="discover-title">Discover recipes</h1>
-			<p class="description">
+			<p class="page-eyebrow">Explore</p>
+			<h1 class="page-title">Discover recipes</h1>
+			<p class="page-description page-description--narrow">
 				Find something delicious for your next meal.
 			</p>
 		</div>
@@ -185,7 +186,7 @@
 			<span>{allResults.length} recipes</span>
 		</div>
 
-		<div class="grid">
+		<div class="recipe-grid">
 			{#each visibleRecipes as recipe (recipe.id)}
 				<recipe-card
 					cardTitle={recipe.title}
@@ -194,13 +195,25 @@
 					isFavorite={favoriteActions.isFavorite(recipe.id)}
 					onfavoriteToggle={() => favoriteActions.toggleFavorite(recipe)}
 					oncardClick={() => handleCardClicked(recipe.id)}
-				></recipe-card>
+				>
+					<button
+						type="button"
+						class="planner-button"
+						onclick={() => mealPlanPicker.openForRecipe(recipe)}
+					>
+						<span class="material-symbols-outlined">
+							event
+						</span>
+
+						Add to planner
+					</button>
+				</recipe-card>
 			{/each}
 		</div>
 
 		{#if hasMore}
 			<div class="load-more">
-				<button onclick={loadMore}>
+				<button  class="load-more-button" onclick={loadMore}>
 					Load more
 				</button>
 			</div>
@@ -209,223 +222,24 @@
 </section>
 
 <style>
-	.discover {
-		width: 100%;
-		max-width: 1040px;
-		margin-inline: auto;
-		padding-block: clamp(1.5rem, 4vw, 3rem);
-	}
-
-	.page-header {
-        display: inline-block;
-		margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
-        border-bottom: 1px solid var(--accent);
-	}
-
-	.eyebrow {
-		margin: 0 0 0.35rem;
-
-		color: var(--accent);
-		font-size: 0.8rem;
-		font-weight: 700;
-		text-transform: uppercase;
-		letter-spacing: 0.12em;
-	}
-
-	h1 {
-		margin: 0;
-
-		color: var(--title-color);
-		font-size: clamp(2rem, 5vw, 3.25rem);
-		line-height: 1.05;
-		letter-spacing: -0.04em;
-	}
-
-	.description {
-		max-width: 550px;
-		margin: 0.75rem 0 0;
-
-		color: var(--muted-color);
-		font-size: 1rem;
-		line-height: 1.6;
-	}
-
-	.search-section {
-		margin-bottom: 1.25rem;
-	}
-
 	.categories {
-		display: flex;
-        flex-wrap: wrap;
-		align-items: center;
-		gap: 0.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
 
-		margin-bottom: 2rem;
+.categories::-webkit-scrollbar {
+    display: none;
+}
 
-		overflow-x: auto;
-		scrollbar-width: none;
-	}
-
-	.categories::-webkit-scrollbar {
-		display: none;
-	}
-
-	.results-header {
-		display: flex;
-		align-items: baseline;
-		justify-content: space-between;
-		gap: 1rem;
-
-		margin-bottom: 1rem;
-	}
-
-	.results-header h2 {
-		margin: 0;
-
-		color: var(--title-color);
-		font-size: 1.25rem;
-		font-weight: 600;
-	}
-
-	.results-header span {
-		color: var(--muted-color);
-		font-size: 0.875rem;
-	}
-
-	.grid {
-		display: grid;
-		grid-template-columns: repeat(
-			auto-fill,
-			minmax(min(100%, 280px), 1fr)
-		);
-		gap: clamp(1rem, 2vw, 1.5rem);
-	}
-
-	.load-more {
-		display: flex;
-		justify-content: center;
-
-		margin-top: 2rem;
-	}
-
-	.load-more button,
-	.retry-button {
-		border: 1px solid #d7d7d3;
-		border-radius: 8px;
-
-		background: transparent;
-		color: var(--title-color);
-
-		padding: 0.7rem 1.5rem;
-
-		font: inherit;
-		font-size: 0.9rem;
-		font-weight: 500;
-
-		cursor: pointer;
-
-		transition:
-			background 0.2s ease,
-			border-color 0.2s ease,
-			transform 0.2s ease;
-	}
-
-	.load-more button:hover,
-	.retry-button:hover {
-		background: #f5f5f3;
-		border-color: var(--accent);
-		transform: translateY(-1px);
-	}
-
-	.state {
-		min-height: 280px;
-
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		justify-content: center;
-
-		gap: 0.5rem;
-
-		text-align: center;
-		color: var(--muted-color);
-	}
-
-	.state p {
-		margin: 0;
-	}
-
-	.state h2 {
-		margin: 0;
-
-		color: var(--title-color);
-		font-size: 1.25rem;
-	}
-
-	.empty-icon {
-		margin-bottom: 0.5rem;
-		font-size: 2rem;
-	}
-
-	.error-state {
-		color: #a33;
-	}
-
-	.retry-button {
-		margin-top: 0.75rem;
-	}
-
-	.spinner {
-		width: 28px;
-		height: 28px;
-
-		border: 3px solid #e4e4e0;
-		border-top-color: var(--accent);
-		border-radius: 50%;
-
-		animation: spin 0.8s linear infinite;
-	}
-
-	@keyframes spin {
-		to {
-			transform: rotate(360deg);
-		}
-	}
-
-	@media (max-width: 600px) {
-		.discover {
-			padding-block: 1.25rem 2rem;
-		}
-
-		.categories {
-			margin-inline: -1rem;
-			padding-inline: 1rem;
-		}
-
-		.results-header {
-			margin-bottom: 0.75rem;
-		}
-
-		.grid {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			gap: 0.75rem;
-		}
-	}
-
-	@media (max-width: 400px) {
-		.grid {
-			grid-template-columns: 1fr;
-		}
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.spinner {
-			animation: none;
-		}
-
-		.load-more button,
-		.retry-button {
-			transition: none;
-		}
-	}
+@media (max-width: 600px) {
+    .categories {
+        margin-inline: -1rem;
+        padding-inline: 1rem;
+    }
+}
 </style>

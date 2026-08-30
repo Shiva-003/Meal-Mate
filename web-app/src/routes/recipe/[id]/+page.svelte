@@ -166,7 +166,7 @@
 
 
 {#if recipe}
-    <section class="detail">
+    <section class="detail page-container">
         <button class="back-link" onclick={goBack}>
             ← Back
         </button>
@@ -182,11 +182,11 @@
 
         <header class="recipe-header">
             <div>
-                <p class="eyebrow">
+                <p class="page-eyebrow">
                     {recipe.isCustom ? 'Your recipe' : 'Recipe'}
                 </p>
 
-                <h1>{recipe.title}</h1>
+                <h1 class="page-title">{recipe.title}</h1>
 
                 {#if recipe.alternateTitle}
                     <p class="alternate-title">
@@ -421,7 +421,7 @@
         {/if}
     </section>
 {:else}
-    <section class="detail">
+    <section class="detail page-container">
         <p>Loading recipe...</p>
     </section>
 {/if}
@@ -429,13 +429,6 @@
 <style>
     .recipe-modal::part(dialog){
         max-width: 750px;
-    }
-
-    .detail {
-        width: 100%;
-        max-width: 1040px;
-        margin-inline: auto;
-        padding-block: clamp(1.5rem, 4vw, 3rem);
     }
 
     .back-link {
@@ -478,14 +471,6 @@
         margin-bottom: 1.5rem;
     }
 
-    .eyebrow {
-        margin: 0 0 0.35rem;
-        color: var(--accent);
-        font-size: 0.75rem;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.12em;
-    }
 
     h1,
     h2 {
@@ -772,54 +757,6 @@
 
     .additional-info a:hover {
         text-decoration: underline;
-    }
-
-    .delete-confirmation {
-        padding: 0.5rem 0;
-    }
-
-    .delete-confirmation p {
-        margin: 0;
-        color: var(--title-color);
-        line-height: 1.5;
-    }
-
-    .delete-confirmation strong {
-        font-weight: 600;
-    }
-
-    .delete-confirmation .warning {
-        margin-top: 0.5rem;
-        color: var(--muted-color);
-        font-size: 0.875rem;
-    }
-
-    .delete-actions {
-        display: flex;
-        justify-content: flex-end;
-        gap: 0.75rem;
-        margin-top: 1.5rem;
-    }
-
-    .delete-actions button {
-        padding: 0.65rem 1rem;
-        border-radius: 8px;
-        font: inherit;
-        font-size: 0.875rem;
-        font-weight: 600;
-        cursor: pointer;
-    }
-
-    .cancel-button {
-        border: 1px solid #d7d7d3;
-        background: transparent;
-        color: var(--title-color);
-    }
-
-    .confirm-delete-button {
-        border: 1px solid #a33;
-        background: #a33;
-        color: white;
     }
 
     @media (max-width: 700px) {

@@ -1,16 +1,34 @@
 <script lang="ts">
 	import { goto } from "$app/navigation";
     import { favoriteActions } from "$lib/utils/favoriteActions";
-
+    import { mealPlanPicker } from "$lib/store/mealPlanPicker.svelte";
+    
+    const PAGE_SIZE = 9;
+    
     let searchQuery = $state('');
+    let visibleCount = $state(PAGE_SIZE);
+    
     const filteredFavorites = $derived( 
         favoriteActions.items.filter((recipe) => 
             recipe.title .toLowerCase() 
             .includes(searchQuery.trim().toLowerCase()) 
         ) 
     ); 
+
+    const visibleFavorites = $derived(
+        filteredFavorites.slice(0, visibleCount)
+    );
+
+    const hasMore = $derived(
+        visibleCount < filteredFavorites.length
+    );
+
     const favoriteCount = $derived(favoriteActions.count); 
     const filteredFavoriteCount = $derived(filteredFavorites.length); 
+
+    function loadMore() {
+        visibleCount += PAGE_SIZE;
+    }
     
     function handleCardClicked(id: string) { 
         goto(`/recipe/${id}`); 
@@ -18,10 +36,12 @@
     
     function handleSearchInput(event: CustomEvent<string>) { 
         searchQuery = event.detail; 
+        visibleCount = PAGE_SIZE;
     }
 
     function handleSearchClear() { 
         searchQuery = ''; 
+        visibleCount = PAGE_SIZE;
     }
 </script>
 
@@ -35,14 +55,14 @@
     />
 </svelte:head>
 
-<section class="favorites">
-    <header class="page-header">
+<section class="favorites page-container">
+    <header class="page-header page-header--underlined">
         <div>
-            <p class="eyebrow">Saved</p>
+            <p class="page-eyebrow">Saved</p>
 
-            <h1>Your favorites</h1>
+            <h1 class="page-title">Your favorites</h1>
             
-            <p class="description">
+            <p class="page-description">
                 Reciepes you've saved for later.
             </p>
         </div>
@@ -57,8 +77,8 @@
     </div> 
     
     {#if favoriteCount === 0}
-        <div class="empty-state">
-            <div class="empty-icon" aria-hidden="true">
+        <div class="state">
+            <div class="state-icon" aria-hidden="true">
                 <span class="material-symbols-outlined">
                     favorite
                 </span>
@@ -69,8 +89,8 @@
             <p>Save recipes from Discover and they'll appear here.</p>
         </div>
     {:else if filteredFavorites.length === 0} 
-        <div class="empty-state"> 
-            <div class="empty-icon" aria-hidden="true" > 
+        <div class="state"> 
+            <div class="state-icon" aria-hidden="true" > 
                 <span class="material-symbols-outlined"> search_off </span> 
             </div> 
             
@@ -93,8 +113,8 @@
         </div>
 
 
-        <div class="grid">
-            {#each filteredFavorites as recipe(recipe.id)}
+        <div class="recipe-grid">
+            {#each visibleFavorites as recipe(recipe.id)}
                 <recipe-card
                     cardTitle={recipe.title}
                     image={recipe.thumb}
@@ -102,151 +122,26 @@
                     isFavorite={true}
                     onfavoriteToggle={() => favoriteActions.toggleFavorite(recipe)}
                     oncardClick={() => handleCardClicked(recipe.id)}
-                ></recipe-card>
+                >
+                    <button
+						type="button"
+						class="planner-button"
+						onclick={() => mealPlanPicker.openForRecipe(recipe)}
+					>
+						<span class="material-symbols-outlined">
+							event
+						</span>
+
+						Add to planner
+					</button>
+                </recipe-card>
             {/each}
         </div>
+
+        {#if hasMore} 
+            <div class="load-more" > 
+                <button onclick={loadMore} class="load-more-button">Load more</button> 
+            </div> 
+        {/if}
     {/if}
 </section>
-
-<style>
-    .favorites {
-        width: 100%;
-		max-width: 1040px;
-		margin-inline: auto;
-        padding-block: clamp(1.5rem, 4vw, 3rem);
-    }
-
-    .page-header {
-        display: inline-block;
-        margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
-        border-bottom: 1px solid var(--accent);
-    }
-
-    .eyebrow {
-        margin: 0 0 0.35rem;
-
-        color: var(--accent);
-
-        font-size: 0.8rem;
-        font-weight: 700;
-
-        text-transform: uppercase;
-        letter-spacing: 0.12em;
-    }
-
-    h1 {
-        margin: 0;
-
-        color: var(--title-color);
-
-        font-size: clamp(2rem, 5vw, 3.25rem);
-        line-height: 1.05;
-        letter-spacing: -0.04em;
-    }
-
-    .description {
-        max-width: 550px;
-
-        margin: 0.75rem 0 0;
-
-        color: var(--muted-color);
-
-        font-size: 1rem;
-        line-height: 1.6;
-    }
-
-    .search-section { 
-        margin-bottom: 2rem;
-    }
-
-    .results-header {
-        display: flex;
-        align-items: baseline;
-        justify-content: space-between;
-
-        gap: 1rem;
-
-        margin-bottom: 1rem;
-    }
-
-    .results-header h2 {
-        margin: 0;
-
-        color: var(--title-color);
-
-        font-size: 1.25rem;
-        font-weight: 600;
-    }
-
-    .results-header span {
-        color: var(--muted-color);
-        font-size: 0.875rem;
-    }
-
-    .grid {
-        display: grid;
-
-        grid-template-columns: repeat(
-            auto-fill,
-            minmax(min(100%, 280px), 1fr)
-        );
-
-        gap: clamp(1rem, 2vw, 1.5rem);
-    }
-
-    .empty-state {
-        min-height: 280px;
-
-        display: flex;
-        flex-direction: column;
-
-        align-items: center;
-        justify-content: center;
-
-        gap: 0.5rem;
-
-        text-align: center;
-
-        color: var(--muted-color);
-    }
-
-    .empty-state h2 {
-        margin: 0;
-
-        color: var(--title-color);
-
-        font-size: 1.25rem;
-    }
-
-    .empty-state p {
-        margin: 0;
-    }
-
-    .empty-icon {
-        margin-bottom: 0.5rem;
-
-        color: var(--accent);
-
-        font-size: 3rem;
-        line-height: 1;
-    }
-
-    @media (max-width: 600px) {
-        .favorites {
-            padding-block: 1.25rem 2rem;
-        }
-
-        .grid {
-            grid-template-columns:
-                repeat(2, minmax(0, 1fr));
-
-            gap: 0.75rem;
-        }
-    }
-
-    @media (max-width: 400px) {
-        .grid {
-            grid-template-columns: 1fr;
-        }
-    }
-</style>
