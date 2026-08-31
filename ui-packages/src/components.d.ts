@@ -11,6 +11,10 @@ export { AddMealEvent, DayMealChip, RemoveMealEvent } from "./components/rc-day-
 export { Toast } from "./components/toast-container/toast-container";
 export namespace Components {
     interface FilterChip {
+        /**
+          * @default false
+         */
+        "active": boolean;
         "name": string;
     }
     interface RcDayColumn {
@@ -194,6 +198,10 @@ declare namespace LocalJSX {
     type OneOf<K extends string, PropT, AttrT = PropT> = { [P in K]: PropT } & { [P in `attr:${K}`]?: never } | { [P in `attr:${K}`]: AttrT } & { [P in K]?: never };
 
     interface FilterChip {
+        /**
+          * @default false
+         */
+        "active"?: boolean;
         "name": string;
     }
     interface RcDayColumn {
@@ -259,6 +267,7 @@ declare namespace LocalJSX {
 
     interface FilterChipAttributes {
         "name": string;
+        "active": boolean;
     }
     interface RcDayColumnAttributes {
         "dayName": string;

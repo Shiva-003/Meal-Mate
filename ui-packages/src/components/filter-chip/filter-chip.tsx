@@ -7,11 +7,12 @@ import { Component, Host, Prop, h } from '@stencil/core';
 })
 export class FilterChip {
   @Prop() name!: string;
+  @Prop() active: boolean = false;
 
   render() {
     return (
       <Host>
-        <div class="chip">{this.name}</div>
+        <div class={{ chip: true, active: this.active }} part="chip">{this.name}</div>
       </Host>
     );
   }

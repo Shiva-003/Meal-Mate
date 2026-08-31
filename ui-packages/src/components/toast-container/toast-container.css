@@ -6,6 +6,7 @@
 	display: block;
 	width: min(380px, calc(100vw - 2rem));
 	pointer-events: none;
+	font-family: inherit;
 }
 
 .material-symbols-outlined {

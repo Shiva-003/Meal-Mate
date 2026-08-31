@@ -1,6 +1,7 @@
 :host {
     display: block;
     min-width: 0;
+    font-family: inherit;
 }
 
 .material-symbols-outlined {

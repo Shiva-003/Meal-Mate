@@ -6,10 +6,9 @@
   --rc-modal-title-color: #201f1d;
   --rc-modal-muted-color: #6f6f6c;
   --rc-modal-border: 1px solid rgba(20, 20, 18, 0.08);
-  --rc-font: system-ui, -apple-system, "Segoe UI", sans-serif;
 
   display: block;
-  font-family: var(--rc-font);
+  font-family: inherit;
 }
 
 .material-symbols-outlined {

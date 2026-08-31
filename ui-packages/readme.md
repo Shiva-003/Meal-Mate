@@ -96,27 +96,41 @@ recipe-card {
 
 ## Filter Chip
 
-`filter-chip` displays a recipe filter option.
+`filter-chip` displays a recipe filter option and supports an active state.
 
 ### Usage
 
 ```html
-<filter-chip name="Indian"></filter-chip>
+<filter-chip
+  name="Indian"
+  active="true"
+></filter-chip>
 ```
 
 ### Properties
 
-| Property | Type     | Default | Description                            |
-| -------- | -------- | ------- | -------------------------------------- |
-| `name`   | `string` | —       | Text displayed inside the filter chip. |
+| Property | Type      | Default | Description                                                        |
+| -------- | --------- | ------- | ------------------------------------------------------------------ |
+| `name`   | `string`  | —       | Text displayed inside the filter chip.                             |
+| `active` | `boolean` | `false` | Controls whether the filter chip is displayed in its active state. |
 
 ### Styling
 
-The component supports the following CSS custom property:
+The active state uses the `--rc-accent` CSS custom property:
 
 ```css
 filter-chip {
   --rc-accent: #2f7a5f;
+}
+```
+
+### Parts
+
+The chip exposes a `chip` CSS part for optional styling from the host application:
+
+```css
+filter-chip::part(chip) {
+  /* custom styles */
 }
 ```
 
@@ -343,11 +357,6 @@ rc-day-column {
   --title-color: #201f1d;
 }
 ```
-
-## Components
-
-As additional components are added to the library, their APIs and usage examples will be documented here.
-
 
 ## Development
 

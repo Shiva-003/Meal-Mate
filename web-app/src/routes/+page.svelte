@@ -139,6 +139,7 @@
 					role="button"
 					tabindex="0"
 					name={category.name}
+					active={selectedCategory === category.name}
 					aria-pressed={selectedCategory === category.name}
 					onclick={() => handleChipClicked(category.name)}
 					onkeydown={(event: KeyboardEvent) =>
@@ -220,23 +221,23 @@
 
 <style>
 	.categories {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-    margin-bottom: 2rem;
-    overflow-x: auto;
-    scrollbar-width: none;
-}
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem;
+		margin-bottom: 2rem;
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
 
-.categories::-webkit-scrollbar {
-    display: none;
-}
+	.categories::-webkit-scrollbar {
+		display: none;
+	}
 
-@media (max-width: 600px) {
-    .categories {
-        margin-inline: -1rem;
-        padding-inline: 1rem;
-    }
-}
+	@media (max-width: 600px) {
+		.categories {
+			margin-inline: -1rem;
+			padding-inline: 1rem;
+		}
+	}
 </style>
